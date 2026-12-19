@@ -1,8 +1,9 @@
 # Secret scanning via gitleaks — blocks commit if secrets are detected
-# Uses the project's .gitleaks.toml config with Stellar-specific rules and allowlists
-# --no-git scans only the working directory (not git history) for faster pre-commit checks
+# Uses the project's .gitleaks.toml config (and reviewed exceptions in .gitleaksignore).
+# `--staged` scans exactly what is about to be committed, so a secret cannot slip in
+# through an unstaged or previously-ignored file. Full-history scanning runs in CI.
 if command -v gitleaks >/dev/null 2>&1; then
-  gitleaks detect --source . --no-git --config .gitleaks.toml --verbose --no-banner
+  gitleaks git --pre-commit --staged --config .gitleaks.toml --redact --verbose --no-banner
 else
   echo "WARNING: gitleaks not installed — skipping secret scan."
   echo "Install: brew install gitleaks (macOS) | apt-get install gitleaks (Debian/Ubuntu)"
