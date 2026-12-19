@@ -896,34 +896,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
-  /api/versions:
-    get:
-      tags:
-        - versions
-      summary: List supported API versions
-      operationId: getVersions
-      responses:
-        '200':
-          description: Supported versions
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  versions:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        version:
-                          type: string
-                          example: v1
-                        status:
-                          type: string
-                          example: supported
-                        prefix:
-                          type: string
-                          example: /api/v1
   /api/fx-rates:
     get:
       tags:
@@ -951,72 +923,6 @@ paths:
           description: FX rate data
         '401':
           description: Invalid or missing API key
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /api/offramp/currencies:
-    get:
-      tags:
-        - offramp
-      summary: List supported fiat currencies
-      operationId: getCurrencies
-      description: Returns supported currencies. Response is cached for 5 minutes.
-      responses:
-        '200':
-          description: List of currencies
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Currency'
-              example:
-                data:
-                  - code: NGN
-                    name: Nigerian Naira
-                    symbol: ₦
-                  - code: KES
-                    name: Kenyan Shilling
-                    symbol: KSh
-        '500':
-          description: Paycrest API unreachable
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /api/v1/offramp/currencies:
-    get:
-      tags:
-        - offramp
-      summary: List supported fiat currencies (v1)
-      operationId: getCurrenciesV1
-      security:
-        - ApiKeyHeader: []
-        - BearerAuth: []
-      responses:
-        '200':
-          description: List of currencies
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Currency'
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '500':
-          description: Paycrest API unreachable
           content:
             application/json:
               schema:
@@ -1163,100 +1069,6 @@ paths:
                 $ref: '#/components/schemas/Error'
         '502':
           description: Upstream unavailable
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /api/offramp/rate:
-    get:
-      tags:
-        - offramp
-      summary: Get current fiat rate for a token
-      operationId: getRate
-      parameters:
-        - name: token
-          in: query
-          schema:
-            type: string
-          example: USDC
-        - name: amount
-          in: query
-          schema:
-            type: string
-          example: '100'
-        - name: currency
-          in: query
-          schema:
-            type: string
-          example: NGN
-      responses:
-        '200':
-          description: Current rate
-          content:
-            application/json:
-              schema:
-                type: object
-  /api/offramp/verify-account:
-    post:
-      tags:
-        - offramp
-      summary: Verify a beneficiary bank account
-      operationId: verifyAccount
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VerifyAccountRequest'
-      responses:
-        '200':
-          description: Verified account name
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/VerifyAccountResponse'
-        '400':
-          description: Missing fields or account not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '502':
-          description: Paycrest upstream error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /api/v1/offramp/verify-account:
-    post:
-      tags:
-        - offramp
-      summary: Verify a beneficiary bank account (v1)
-      operationId: verifyAccountV1
-      security:
-        - ApiKeyHeader: []
-        - BearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VerifyAccountRequest'
-      responses:
-        '200':
-          description: Verified account name
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/VerifyAccountResponse'
-        '400':
-          description: Missing fields or account not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '401':
-          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1673,57 +1485,6 @@ paths:
                     type: string
                   id:
                     type: string
-  /api/webhooks/paycrest:
-    post:
-      tags:
-        - webhooks
-      summary: Receive Paycrest payment event webhook
-      operationId: receivePaycrestWebhook
-      security:
-        - PaycrestSignature: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                event:
-                  type: string
-                  example: payment_order.settled
-                data:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      example: order-uuid
-            example:
-              event: payment_order.settled
-              data:
-                id: order-uuid
-      responses:
-        '200':
-          description: Webhook received
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  received:
-                    type: boolean
-                    example: true
-        '400':
-          description: Malformed JSON payload
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '401':
-          description: Invalid or missing signature
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
   /api/v1/webhooks/paycrest:
     post:
       tags:
@@ -1743,62 +1504,6 @@ paths:
           description: Webhook received
         '401':
           description: Invalid signature
-  /api/api-keys:
-    get:
-      tags:
-        - api-keys
-      summary: List all API keys
-      operationId: listApiKeys
-      security:
-        - BearerAuth: []
-      description: Requires `API_KEY_ADMIN_TOKEN` as bearer token.
-      responses:
-        '200':
-          description: List of API keys (no plaintext secrets)
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/ApiKey'
-        '401':
-          description: Invalid or missing admin token
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    post:
-      tags:
-        - api-keys
-      summary: Create a new API key
-      operationId: createApiKey
-      security:
-        - BearerAuth: []
-      description: |
-        Requires `API_KEY_ADMIN_TOKEN` as bearer token.
-        The plaintext key is returned **once** and cannot be retrieved again.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateApiKeyRequest'
-      responses:
-        '201':
-          description: API key created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CreateApiKeyResponse'
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
   /api/api-keys/{id}/rotate:
     post:
       tags:
@@ -2295,9 +2000,9 @@ paths:
                 type: object
                 properties:
                   data:
-                    oneOf:
+                    nullable: true
+                    allOf:
                       - $ref: '#/components/schemas/NotificationPreferences'
-                      - type: 'null'
     put:
       tags:
         - notifications
@@ -4141,104 +3846,6 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           description: Unauthorized — invalid or missing credentials
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '500':
-          description: Internal Server Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /api/transactions:
-    get:
-      tags:
-        - transactions
-      summary: List transactions
-      description: Returns the authenticated account's transactions, newest first.
-      operationId: listTransactions
-      parameters:
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 100
-            default: 20
-        - name: cursor
-          in: query
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Transaction list
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - transactions
-                properties:
-                  transactions:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Transaction'
-                  nextCursor:
-                    type: string
-                    nullable: true
-        '400':
-          description: Bad Request — validation failed or missing parameter
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '401':
-          description: Unauthorized — invalid or missing credentials
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '500':
-          description: Internal Server Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /api/transactions/{id}:
-    get:
-      tags:
-        - transactions
-      summary: Get a single transaction
-      description: Returns one transaction by its identifier.
-      operationId: getTransaction
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Transaction
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Transaction'
-        '400':
-          description: Bad Request — validation failed or missing parameter
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '401':
-          description: Unauthorized — invalid or missing credentials
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: Not Found — unknown transaction id
           content:
             application/json:
               schema:

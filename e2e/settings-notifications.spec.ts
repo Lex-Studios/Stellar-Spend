@@ -16,14 +16,14 @@
  */
 
 import { test, expect } from '@playwright/test';
-import { injectFreighterStub, mockHorizonAccount, WALLET_ADDRESSES } from './fixtures/wallet-fixtures';
+import { injectFreighterStub, mockHorizonAccount } from './fixtures/wallet-fixtures';
 import { waitForNetworkIdle } from './helpers/wait';
 
 test.describe('Settings and Notifications', () => {
   test.beforeEach(async ({ page }) => {
     // Reset state before each test
     await page.goto('http://localhost:3001');
-    
+
     // Clear all storage
     await page.evaluate(() => {
       localStorage.clear();
@@ -67,16 +67,12 @@ test.describe('Settings and Notifications', () => {
     await page.waitForLoadState('networkidle');
 
     // Verify main settings sections are visible
-    const sections = [
-      'Profile',
-      'Appearance',
-      'Notifications',
-      'Security',
-      'Preferences',
-    ];
+    const sections = ['Profile', 'Appearance', 'Notifications', 'Security', 'Preferences'];
 
     for (const section of sections) {
-      const sectionElement = page.locator(`[data-testid="settings-section-${section.toLowerCase()}"], h2:has-text("${section}"), button:has-text("${section}")`);
+      const sectionElement = page.locator(
+        `[data-testid="settings-section-${section.toLowerCase()}"], h2:has-text("${section}"), button:has-text("${section}")`,
+      );
       if (await sectionElement.isVisible({ timeout: 2000 }).catch(() => false)) {
         await expect(sectionElement.first()).toBeVisible();
       }
@@ -88,17 +84,21 @@ test.describe('Settings and Notifications', () => {
     await page.waitForLoadState('networkidle');
 
     // Find notification settings section
-    const notificationSection = page.locator('[data-testid="notification-settings"], [data-testid="settings-section-notifications"]');
+    const notificationSection = page.locator(
+      '[data-testid="notification-settings"], [data-testid="settings-section-notifications"]',
+    );
     if (await notificationSection.isVisible({ timeout: 2000 }).catch(() => false)) {
       await notificationSection.scrollIntoViewIfNeeded();
     }
 
     // Toggle notification preference
-    const emailNotificationToggle = page.locator('[data-testid="notification-email-toggle"], input[name="emailNotifications"]');
+    const emailNotificationToggle = page.locator(
+      '[data-testid="notification-email-toggle"], input[name="emailNotifications"]',
+    );
     if (await emailNotificationToggle.isVisible({ timeout: 2000 }).catch(() => false)) {
       const initialState = await emailNotificationToggle.isChecked();
       await emailNotificationToggle.click();
-      
+
       await waitForNetworkIdle(page);
 
       // Verify toggle changed
@@ -109,8 +109,10 @@ test.describe('Settings and Notifications', () => {
       await page.reload();
       await page.waitForLoadState('networkidle');
       await page.goto('http://localhost:3001/settings');
-      
-      const toggleAfterReload = page.locator('[data-testid="notification-email-toggle"], input[name="emailNotifications"]');
+
+      const toggleAfterReload = page.locator(
+        '[data-testid="notification-email-toggle"], input[name="emailNotifications"]',
+      );
       if (await toggleAfterReload.isVisible({ timeout: 2000 }).catch(() => false)) {
         const persistedState = await toggleAfterReload.isChecked();
         expect(persistedState).toBe(newState);
@@ -123,7 +125,9 @@ test.describe('Settings and Notifications', () => {
     await page.waitForLoadState('networkidle');
 
     // Find appearance/theme section
-    const appearanceSection = page.locator('[data-testid="appearance-settings"], [data-testid="settings-section-appearance"]');
+    const appearanceSection = page.locator(
+      '[data-testid="appearance-settings"], [data-testid="settings-section-appearance"]',
+    );
     if (await appearanceSection.isVisible({ timeout: 2000 }).catch(() => false)) {
       await appearanceSection.scrollIntoViewIfNeeded();
     }
@@ -133,8 +137,15 @@ test.describe('Settings and Notifications', () => {
     const initialTheme = await htmlElement.getAttribute('data-theme').catch(() => null);
 
     // Toggle theme
-    const themeToggle = page.locator('[data-testid="theme-toggle"], button:has-text("Dark"), button:has-text("Light")');
-    if (await themeToggle.first().isVisible({ timeout: 2000 }).catch(() => false)) {
+    const themeToggle = page.locator(
+      '[data-testid="theme-toggle"], button:has-text("Dark"), button:has-text("Light")',
+    );
+    if (
+      await themeToggle
+        .first()
+        .isVisible({ timeout: 2000 })
+        .catch(() => false)
+    ) {
       await themeToggle.first().click();
       await page.waitForTimeout(500);
 
@@ -151,7 +162,7 @@ test.describe('Settings and Notifications', () => {
       // Reload and verify persistence
       await page.reload();
       await page.waitForLoadState('networkidle');
-      
+
       const themeAfterReload = await htmlElement.getAttribute('data-theme').catch(() => null);
       if (newTheme && themeAfterReload) {
         expect(themeAfterReload).toBe(newTheme);
@@ -164,23 +175,29 @@ test.describe('Settings and Notifications', () => {
     await page.waitForLoadState('networkidle');
 
     // Find profile section
-    const profileSection = page.locator('[data-testid="profile-settings"], [data-testid="settings-section-profile"]');
+    const profileSection = page.locator(
+      '[data-testid="profile-settings"], [data-testid="settings-section-profile"]',
+    );
     if (await profileSection.isVisible({ timeout: 2000 }).catch(() => false)) {
       await profileSection.scrollIntoViewIfNeeded();
     }
 
     // Update display name
-    const displayNameInput = page.locator('[data-testid="profile-display-name"], input[name="displayName"]');
+    const displayNameInput = page.locator(
+      '[data-testid="profile-display-name"], input[name="displayName"]',
+    );
     if (await displayNameInput.isVisible({ timeout: 2000 }).catch(() => false)) {
       await displayNameInput.fill('Test User Updated');
-      
+
       // Save changes
       const saveButton = page.locator('[data-testid="save-profile"], button:has-text("Save")');
       if (await saveButton.isVisible({ timeout: 2000 }).catch(() => false)) {
         await saveButton.click();
-        
+
         // Wait for save confirmation
-        const successMessage = page.locator('[data-testid="save-success"], [role="alert"]:has-text("saved")');
+        const successMessage = page.locator(
+          '[data-testid="save-success"], [role="alert"]:has-text("saved")',
+        );
         if (await successMessage.isVisible({ timeout: 3000 }).catch(() => false)) {
           await expect(successMessage).toBeVisible();
         }
@@ -208,7 +225,9 @@ test.describe('Settings and Notifications', () => {
     }
 
     // Configure transaction notifications
-    const transactionNotifyToggle = page.locator('[data-testid="notify-transaction-complete"], input[name="notifyTransactionComplete"]');
+    const transactionNotifyToggle = page.locator(
+      '[data-testid="notify-transaction-complete"], input[name="notifyTransactionComplete"]',
+    );
     if (await transactionNotifyToggle.isVisible({ timeout: 2000 }).catch(() => false)) {
       await transactionNotifyToggle.check();
       await waitForNetworkIdle(page);
@@ -271,7 +290,9 @@ test.describe('Settings and Notifications', () => {
       await resetButton.click();
 
       // Confirm reset if confirmation dialog appears
-      const confirmButton = page.locator('[data-testid="confirm-reset"], button:has-text("Confirm")');
+      const confirmButton = page.locator(
+        '[data-testid="confirm-reset"], button:has-text("Confirm")',
+      );
       if (await confirmButton.isVisible({ timeout: 2000 }).catch(() => false)) {
         await confirmButton.click();
       }
@@ -288,9 +309,10 @@ test.describe('Settings and Notifications', () => {
       });
 
       // After reset, settings should be cleared or at defaults
-      const hasDefaultValues = !settingsData.notifications || 
-                               settingsData.notifications === '{}' ||
-                               JSON.stringify(settingsData).includes('default');
+      const hasDefaultValues =
+        !settingsData.notifications ||
+        settingsData.notifications === '{}' ||
+        JSON.stringify(settingsData).includes('default');
       expect(hasDefaultValues).toBeTruthy();
     }
   });
@@ -298,14 +320,6 @@ test.describe('Settings and Notifications', () => {
   test('should maintain state isolation between tests', async ({ page }) => {
     // This test verifies that beforeEach/afterEach hooks properly reset state
 
-    // Check that storage is clean
-    const storageKeys = await page.evaluate(() => Object.keys(localStorage));
-    
-    // Only wallet connection data should exist from beforeEach
-    const hasOnlyExpectedKeys = storageKeys.every(key => 
-      key.includes('wallet') || key.includes('stellar') || key.length === 0
-    );
-    
     // Set some test data
     await page.evaluate(() => {
       localStorage.setItem('test_isolation_key', 'test_value');
@@ -322,11 +336,13 @@ test.describe('Settings and Notifications', () => {
     // Update a setting
     await page.evaluate(() => {
       localStorage.setItem('notificationPreferences', JSON.stringify({ emailEnabled: true }));
-      window.dispatchEvent(new StorageEvent('storage', {
-        key: 'notificationPreferences',
-        newValue: JSON.stringify({ emailEnabled: true }),
-        storageArea: localStorage,
-      }));
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: 'notificationPreferences',
+          newValue: JSON.stringify({ emailEnabled: true }),
+          storageArea: localStorage,
+        }),
+      );
     });
 
     // Open second tab
@@ -376,12 +392,16 @@ test.describe('Settings and Notifications', () => {
     await page.waitForLoadState('networkidle');
 
     // Find notification preview/test button
-    const previewButton = page.locator('[data-testid="test-notification"], button:has-text("Test"), button:has-text("Preview")');
+    const previewButton = page.locator(
+      '[data-testid="test-notification"], button:has-text("Test"), button:has-text("Preview")',
+    );
     if (await previewButton.isVisible({ timeout: 2000 }).catch(() => false)) {
       await previewButton.click();
 
       // Should show test notification
-      const notification = page.locator('[data-testid="toast-notification"], [role="status"], [role="alert"]');
+      const notification = page.locator(
+        '[data-testid="toast-notification"], [role="status"], [role="alert"]',
+      );
       if (await notification.isVisible({ timeout: 3000 }).catch(() => false)) {
         await expect(notification).toBeVisible();
       }
@@ -394,10 +414,13 @@ test.describe('Settings and Notifications', () => {
 
     // Set some preferences
     await page.evaluate(() => {
-      localStorage.setItem('notificationPreferences', JSON.stringify({
-        emailEnabled: true,
-        pushEnabled: false,
-      }));
+      localStorage.setItem(
+        'notificationPreferences',
+        JSON.stringify({
+          emailEnabled: true,
+          pushEnabled: false,
+        }),
+      );
       localStorage.setItem('theme', 'dark');
     });
 
@@ -406,11 +429,11 @@ test.describe('Settings and Notifications', () => {
     if (await exportButton.isVisible({ timeout: 2000 }).catch(() => false)) {
       const downloadPromise = page.waitForEvent('download', { timeout: 5000 }).catch(() => null);
       await exportButton.click();
-      
+
       const download = await downloadPromise;
       if (download) {
         expect(download.suggestedFilename()).toMatch(/settings.*\.json/i);
-        
+
         // Verify export content
         const path = await download.path();
         if (path) {
@@ -429,7 +452,7 @@ test.describe('Settings and Notifications', () => {
     await page.waitForLoadState('networkidle');
 
     // Exercise all major settings paths
-    
+
     // 1. Toggle various settings
     const toggles = await page.locator('input[type="checkbox"]').all();
     for (let i = 0; i < Math.min(toggles.length, 3); i++) {

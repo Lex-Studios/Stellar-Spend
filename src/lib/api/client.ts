@@ -127,17 +127,13 @@ async function parseJsonResponse(response: JsonParsable): Promise<unknown> {
  * const user = await apiRequest<User>('/api/users/123', { method: 'GET' });
  * const created = await apiPost<User>('/api/users', { name: 'John' });
  */
-export async function apiRequest<T = unknown>(
-  url: string,
-  config: ApiRequestConfig = {},
-): Promise<T> {
+async function apiRequest<T = unknown>(url: string, config: ApiRequestConfig = {}): Promise<T> {
   const { method = 'GET', headers = {}, body, timeout = 30000, credentials, cache } = config;
 
   const fetchInit: RequestInit = {
     method,
     headers: {
       'Content-Type': 'application/json',
-      ...clientDefaults.headers,
       ...headers,
     },
   };
@@ -158,7 +154,7 @@ export async function apiRequest<T = unknown>(
     const abortController = new AbortController();
     const timeoutId = setTimeout(() => abortController.abort(), timeout);
 
-    const response = await fetch(resolveUrl(url), {
+    const response = await fetch(url, {
       ...fetchInit,
       signal: abortController.signal,
     });
@@ -168,11 +164,13 @@ export async function apiRequest<T = unknown>(
     const responseBody = await parseJsonResponse(response);
 
     if (!response.ok) {
-      const errorBody = responseBody as { error?: { message?: string } | string } | null;
+      const body = responseBody as
+        { error?: string | { message?: string } | null } | string | null | undefined;
+      const errorField = typeof body === 'object' && body !== null ? body.error : undefined;
       const errorMessage =
-        (typeof errorBody?.error === 'object' ? errorBody.error.message : undefined) ||
-        (typeof errorBody?.error === 'string' ? errorBody.error : undefined) ||
-        (typeof responseBody === 'string' ? responseBody : null) ||
+        (typeof errorField === 'object' && errorField !== null ? errorField.message : undefined) ||
+        (typeof errorField === 'string' ? errorField : undefined) ||
+        (typeof body === 'string' ? body : undefined) ||
         `Request failed with status ${response.status}`;
 
       throw new ApiErrorClass(errorMessage, response.status, responseBody);
@@ -225,23 +223,3 @@ export async function apiPut<T = unknown>(
 export async function apiDelete<T = unknown>(url: string, config?: ApiRequestConfig): Promise<T> {
   return apiRequest<T>(url, { ...config, method: 'DELETE' });
 }
-
-/**
- * Namespaced entry point for the typed API client.
- *
- * const flags = await apiClient.get<FeatureFlags>('/api/admin/feature-flags');
- * await apiClient.post('/api/v1/sync/settings', { wallet, syncEnabled: true });
- */
-const apiClient = {
-  request: apiRequest,
-  get: apiGet,
-  post: apiPost,
-  patch: apiPatch,
-  put: apiPut,
-  delete: apiDelete,
-  configure: configureApiClient,
-  reset: resetApiClient,
-};
-
-export { apiClient };
-export default apiClient;

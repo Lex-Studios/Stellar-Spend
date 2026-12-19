@@ -59,5 +59,3 @@ export function useDashboardWallet() {
     disconnect: handleDisconnect,
   };
 }
-
-export type UseDashboardWalletReturn = ReturnType<typeof useDashboardWallet>;

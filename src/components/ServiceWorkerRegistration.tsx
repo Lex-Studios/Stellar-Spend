@@ -27,7 +27,8 @@ export default function ServiceWorkerRegistration() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [registration, setRegistration] = useState<ServiceWorkerRegistration | null>(null);
   // Shared online-status hook (consolidated offline handling, #1448).
-  const isOnline = useOnlineStatus();
+  // Called for its side effects only; the value is not used here.
+  useOnlineStatus();
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) {
@@ -44,7 +45,7 @@ export default function ServiceWorkerRegistration() {
 
         // Check for updates periodically
         const interval = setInterval(() => {
-          reg.update();
+          void reg.update();
         }, UPDATE_CHECK_INTERVAL_MS);
 
         // Listen for updates
@@ -67,7 +68,7 @@ export default function ServiceWorkerRegistration() {
       }
     };
 
-    registerServiceWorker();
+    void registerServiceWorker();
   }, []);
 
   const handleUpdate = () => {

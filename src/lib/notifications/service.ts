@@ -1,11 +1,13 @@
-import { defaultAdapters } from '@/lib/notifications';
+// Sibling modules are imported directly, not through the barrel. The barrel
+// re-exports this file, so importing it back would create a cycle.
+import { defaultAdapters } from './adapters';
 import {
   createNotificationDelivery,
   getNotificationDeliveriesForTransaction,
   retryNotificationDelivery,
-} from '@/lib/notifications';
-import { getNotificationPreferences, upsertNotificationPreferences } from '@/lib/notifications';
-import { buildNotificationTemplate, deriveNotificationEvent } from '@/lib/notifications/templates';
+} from './delivery-store';
+import { getNotificationPreferences, upsertNotificationPreferences } from './preferences-store';
+import { buildNotificationTemplate, deriveNotificationEvent } from './templates';
 import type {
   ChannelAdapter,
   DeliveryResult,
@@ -13,7 +15,7 @@ import type {
   NotificationContext,
   NotificationPreferences,
   TransactionNotificationEvent,
-} from '@/lib/notifications';
+} from './types';
 
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 1_000;
@@ -167,4 +169,4 @@ export async function getTransactionNotificationDeliveries(transactionId: string
   return getNotificationDeliveriesForTransaction(transactionId);
 }
 
-export type { NotificationPreferences } from '@/lib/notifications';
+export type { NotificationPreferences } from './types';

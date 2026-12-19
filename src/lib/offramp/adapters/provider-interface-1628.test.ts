@@ -46,8 +46,24 @@ describe('off-ramp provider plugs (#1628)', () => {
     registry.registerBridge('failed', failed);
     registry.registerBridge('healthy', bridge());
     registry.configureRoutes([
-      { corridor: 'USD-NGN', sourceChain: 'Stellar', destinationChain: 'Base', token: 'USDC', fiatCurrency: 'NGN', bridgeProvider: 'failed', priority: 1 },
-      { corridor: 'USD-NGN', sourceChain: 'Stellar', destinationChain: 'Base', token: 'USDC', fiatCurrency: 'NGN', bridgeProvider: 'healthy', priority: 2 },
+      {
+        corridor: 'USD-NGN',
+        sourceChain: 'Stellar',
+        destinationChain: 'Base',
+        token: 'USDC',
+        fiatCurrency: 'NGN',
+        bridgeProvider: 'failed',
+        priority: 1,
+      },
+      {
+        corridor: 'USD-NGN',
+        sourceChain: 'Stellar',
+        destinationChain: 'Base',
+        token: 'USDC',
+        fiatCurrency: 'NGN',
+        bridgeProvider: 'healthy',
+        priority: 2,
+      },
     ]);
 
     await registry.checkAllHealth();

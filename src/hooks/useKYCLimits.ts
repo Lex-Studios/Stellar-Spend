@@ -171,5 +171,3 @@ export const useKYCLimits = (userId: string | null | undefined): UseKYCLimitsRes
     refetch,
   };
 };
-
-export default useKYCLimits;

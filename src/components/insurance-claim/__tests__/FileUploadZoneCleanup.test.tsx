@@ -13,7 +13,9 @@ import { insuranceClaimSchema, CLAIM_REASONS } from '@/lib/validators';
 // `@/lib/i18n` currently fails to resolve its `./messages` import in this
 // checkout, so the translator is replaced with a deterministic lookup table.
 vi.mock('@/lib/i18n', () => ({
-  useI18n: () => ({ t: (key: string) => (key === 'insurance.upload_document' ? 'Upload document' : key) }),
+  useI18n: () => ({
+    t: (key: string) => (key === 'insurance.upload_document' ? 'Upload document' : key),
+  }),
 }));
 
 const MB = 1024 * 1024;

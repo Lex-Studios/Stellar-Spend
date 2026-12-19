@@ -23,7 +23,9 @@ function makeFetchMock(body: unknown, ok = true, status = 200): ReturnType<typeo
   });
 }
 
-function makeCapabilities(overrides: Partial<OnrampProviderCapabilities> = {}): OnrampProviderCapabilities {
+function makeCapabilities(
+  overrides: Partial<OnrampProviderCapabilities> = {},
+): OnrampProviderCapabilities {
   return {
     supportedFiatCurrencies: ['USD', 'EUR'],
     supportedDestinationTokens: ['USDC'],
@@ -35,7 +37,9 @@ function makeCapabilities(overrides: Partial<OnrampProviderCapabilities> = {}): 
   };
 }
 
-function makeMockAdapter(caps: OnrampProviderCapabilities = makeCapabilities()): DepositProviderAdapter {
+function makeMockAdapter(
+  caps: OnrampProviderCapabilities = makeCapabilities(),
+): DepositProviderAdapter {
   return {
     getCapabilities: vi.fn(() => caps),
     getHealth: vi.fn().mockResolvedValue({ ok: true, latencyMs: 5 }),
@@ -203,10 +207,7 @@ describe('MoonpayAdapter (#1667)', () => {
     it.each(statusMap)(
       'maps MoonPay status "%s" → normalized status "%s"',
       async (moonpayStatus, expected) => {
-        vi.stubGlobal(
-          'fetch',
-          makeFetchMock({ status: moonpayStatus, transactionHash: null }),
-        );
+        vi.stubGlobal('fetch', makeFetchMock({ status: moonpayStatus, transactionHash: null }));
 
         const result = await adapter.getOrderStatus('order_x');
         expect(result.status).toBe(expected);
@@ -226,9 +227,7 @@ describe('MoonpayAdapter (#1667)', () => {
     it('throws when the status fetch fails', async () => {
       vi.stubGlobal('fetch', makeFetchMock({}, false, 404));
 
-      await expect(adapter.getOrderStatus('order_missing')).rejects.toThrow(
-        /MoonPay status error/,
-      );
+      await expect(adapter.getOrderStatus('order_missing')).rejects.toThrow(/MoonPay status error/);
     });
   });
 
@@ -289,30 +288,46 @@ describe('OnrampProviderRegistry (#1667)', () => {
 
   describe('getProvidersForCorridor', () => {
     it('returns providers that support the requested fiat/token corridor', () => {
-      const adapter = makeMockAdapter(makeCapabilities({ supportedFiatCurrencies: ['NGN'], supportedDestinationTokens: ['USDC'] }));
+      const adapter = makeMockAdapter(
+        makeCapabilities({
+          supportedFiatCurrencies: ['NGN'],
+          supportedDestinationTokens: ['USDC'],
+        }),
+      );
       registry.register('ngn-provider', adapter);
 
       expect(registry.getProvidersForCorridor('NGN', 'USDC')).toContain('ngn-provider');
     });
 
     it('returns an empty list for a corridor no registered provider supports', () => {
-      registry.register('usd-only', makeMockAdapter(makeCapabilities({ supportedFiatCurrencies: ['USD'] })));
+      registry.register(
+        'usd-only',
+        makeMockAdapter(makeCapabilities({ supportedFiatCurrencies: ['USD'] })),
+      );
       expect(registry.getProvidersForCorridor('XYZ', 'USDC')).toEqual([]);
     });
 
     it('does not include a provider that lacks the destination token even if fiat matches', () => {
-      const adapter = makeMockAdapter(makeCapabilities({
-        supportedFiatCurrencies: ['USD'],
-        supportedDestinationTokens: ['USDT'],
-      }));
+      const adapter = makeMockAdapter(
+        makeCapabilities({
+          supportedFiatCurrencies: ['USD'],
+          supportedDestinationTokens: ['USDT'],
+        }),
+      );
       registry.register('usdt-only', adapter);
 
       expect(registry.getProvidersForCorridor('USD', 'USDC')).not.toContain('usdt-only');
     });
 
     it('respects explicit route priority ordering', () => {
-      registry.register('low', makeMockAdapter(makeCapabilities({ supportedFiatCurrencies: ['USD'] })));
-      registry.register('high', makeMockAdapter(makeCapabilities({ supportedFiatCurrencies: ['USD'] })));
+      registry.register(
+        'low',
+        makeMockAdapter(makeCapabilities({ supportedFiatCurrencies: ['USD'] })),
+      );
+      registry.register(
+        'high',
+        makeMockAdapter(makeCapabilities({ supportedFiatCurrencies: ['USD'] })),
+      );
       registry.configureRoutes([
         { fiatCurrency: 'USD', destinationToken: 'USDC', provider: 'low', priority: 2 },
         { fiatCurrency: 'USD', destinationToken: 'USDC', provider: 'high', priority: 1 },
@@ -325,12 +340,18 @@ describe('OnrampProviderRegistry (#1667)', () => {
 
   describe('unsupported currencies', () => {
     it('returns an empty list when querying a currency no provider supports', () => {
-      registry.register('p1', makeMockAdapter(makeCapabilities({ supportedFiatCurrencies: ['USD'] })));
+      registry.register(
+        'p1',
+        makeMockAdapter(makeCapabilities({ supportedFiatCurrencies: ['USD'] })),
+      );
       expect(registry.getProvidersForCorridor('MXN', 'USDC')).toEqual([]);
     });
 
     it('returns an empty list when querying a token no provider supports', () => {
-      registry.register('p2', makeMockAdapter(makeCapabilities({ supportedDestinationTokens: ['USDT'] })));
+      registry.register(
+        'p2',
+        makeMockAdapter(makeCapabilities({ supportedDestinationTokens: ['USDT'] })),
+      );
       expect(registry.getProvidersForCorridor('USD', 'BTC')).toEqual([]);
     });
   });

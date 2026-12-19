@@ -6,20 +6,22 @@ import { QuoteDisplaySkeleton } from './skeletons';
 import { useFxRate } from '@/hooks/useFxRate';
 import { CollapsibleSection } from './CollapsibleSection';
 import { useTranslations } from '@/lib/i18n';
-import { type RightPanelProps, formatFiat, formatNetworkFee } from './right-panel/types';
+import { type RightPanelProps, formatNetworkFee } from './right-panel/types';
+import { formatFiatAmount } from '@/lib/format';
 import { HeroPanel } from './right-panel/HeroPanel';
 import { BreakdownRow } from './right-panel/BreakdownRow';
+import { FEE_CONSTANTS } from '@stellar-spend/shared';
 
 export * from './right-panel/types';
 
-/** Platform fee rate applied to the entered amount. */
-const PLATFORM_FEE_RATE = 0.0035;
+/** Platform fee rate applied to the entered amount (fraction, e.g. 0.0035). */
+const PLATFORM_FEE_RATE = FEE_CONSTANTS.PLATFORM_FEE_PERCENTAGE / 100;
 /** Decimal places for the platform fee display. */
 const PLATFORM_FEE_DECIMALS = 4;
 /** Decimal places for the live destination amount. */
 const DESTINATION_DECIMALS = 2;
 /** Fallback platform fee label when no amount is entered. */
-const PLATFORM_FEE_FALLBACK_PERCENT = '0.35%';
+const PLATFORM_FEE_FALLBACK_PERCENT = `${FEE_CONSTANTS.PLATFORM_FEE_PERCENTAGE}%`;
 /** Placeholder shown while the quote is loading. */
 const LOADING_PLACEHOLDER = '...';
 
@@ -51,7 +53,7 @@ function RightPanel(props: RightPanelProps) {
   const payoutTotal = useMemo(
     () =>
       isConnected && (liveDestination || quote) && amountValue > 0
-        ? formatFiat(liveDestination ?? quote!.destinationAmount, currency || quote!.currency)
+        ? formatFiatAmount(liveDestination ?? quote!.destinationAmount, currency || quote!.currency)
         : isLoadingQuote
           ? LOADING_PLACEHOLDER
           : t('rightPanel.payoutEmpty', { currency: currency.toUpperCase() }),

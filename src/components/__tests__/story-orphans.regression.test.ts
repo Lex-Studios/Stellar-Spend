@@ -16,8 +16,11 @@ function walk(directory: string): string[] {
 
 function resolvesFrom(story: string, specifier: string): boolean {
   const target = path.resolve(path.dirname(story), specifier);
-  return [target, ...extensions.map((ext) => target + ext),
-    ...extensions.map((ext) => path.join(target, `index${ext}`))].some(existsSync);
+  return [
+    target,
+    ...extensions.map((ext) => target + ext),
+    ...extensions.map((ext) => path.join(target, `index${ext}`)),
+  ].some(existsSync);
 }
 
 describe('component story references (#1613)', () => {
@@ -27,8 +30,13 @@ describe('component story references (#1613)', () => {
     expect(stories.length).toBeGreaterThan(0);
 
     for (const story of stories) {
-      const source = ts.createSourceFile(story, readFileSync(story, 'utf8'),
-        ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+      const source = ts.createSourceFile(
+        story,
+        readFileSync(story, 'utf8'),
+        ts.ScriptTarget.Latest,
+        true,
+        ts.ScriptKind.TSX,
+      );
       for (const statement of source.statements) {
         if (!ts.isImportDeclaration(statement)) continue;
         const specifier = statement.moduleSpecifier;

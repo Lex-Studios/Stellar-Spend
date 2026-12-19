@@ -1,13 +1,13 @@
 'use client';
 
 import { cn } from '@/lib/cn';
+import { formatUsdcAmount } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import {
   type InsuranceQuote,
   PROVIDER_LABELS,
   RISK_LABELS,
   getRiskBand,
-  formatAmount,
   formatCountdown,
 } from './types';
 
@@ -80,7 +80,7 @@ export function PremiumBreakdown({ quote, amount, enabled, timeLeft }: PremiumBr
         </span>
         <div className="text-right" aria-labelledby="premium-breakdown-premium-label">
           <div className="text-xs text-white tabular-nums font-bold">
-            {formatAmount(quote.premium)} USDC
+            {formatUsdcAmount(quote.premium)} USDC
           </div>
           <div className="text-[9px] text-[#555555] tracking-widest uppercase mt-0.5">
             ({amount >= 10000 ? '0.3%' : '0.5%'} fixed rate)
@@ -100,7 +100,7 @@ export function PremiumBreakdown({ quote, amount, enabled, timeLeft }: PremiumBr
           className="text-xs text-[#4ade80] tabular-nums font-black"
           aria-labelledby="premium-breakdown-coverage-label"
         >
-          Up to {formatAmount(quote.coverage)} USDC
+          Up to {formatUsdcAmount(quote.coverage)} USDC
         </span>
       </div>
 

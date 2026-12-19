@@ -5,6 +5,8 @@
  */
 
 export * from './interfaces';
+export { FxRateService, fxRateService } from './fx-rate.service';
+export type { FxRate } from './fx-rate.service';
 export { QuoteService } from './quote.service';
 export { BridgeService } from './bridge.service';
 export { PayoutService } from './payout.service';

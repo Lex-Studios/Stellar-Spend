@@ -14,6 +14,14 @@ const en: TranslationKeys = {
     history: 'History',
     settings: 'Settings',
   },
+  bank: {
+    field: {
+      account: { label: 'Account number', placeholder: 'Enter account number' },
+      routing: { label: 'Routing number', placeholder: '9-digit routing number' },
+      iban: { label: 'IBAN', placeholder: 'e.g. GB29 NWBK 6016 1331 9268 19' },
+    },
+    mode: { local: 'Local', us: 'US (ABA)', iban: 'IBAN' },
+  },
   offramp: {
     title: 'Convert to Fiat',
     enterAmount: 'Enter Amount',

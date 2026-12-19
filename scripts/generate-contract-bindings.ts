@@ -67,7 +67,13 @@ const CONTRACT_REGISTRY: ContractAbi[] = [
     entrypoints: [
       {
         name: 'init',
-        params: [{ name: 'settlement_authority', type: 'string', description: 'Stellar address of the admin' }],
+        params: [
+          {
+            name: 'settlement_authority',
+            type: 'string',
+            description: 'Stellar address of the admin',
+          },
+        ],
         returns: 'void',
         description: 'Initialise the escrow with its settlement authority. Rejects a second call.',
         adminOnly: false,
@@ -87,7 +93,11 @@ const CONTRACT_REGISTRY: ContractAbi[] = [
         name: 'release',
         params: [
           { name: 'deposit_id', type: 'bigint', description: 'Id of the deposit to release' },
-          { name: 'recipient', type: 'string', description: 'Stellar address to receive the funds' },
+          {
+            name: 'recipient',
+            type: 'string',
+            description: 'Stellar address to receive the funds',
+          },
         ],
         returns: 'bigint',
         description: 'Release a deposit to the recipient. Settlement authority only.',
@@ -95,7 +105,9 @@ const CONTRACT_REGISTRY: ContractAbi[] = [
       },
       {
         name: 'refund',
-        params: [{ name: 'deposit_id', type: 'bigint', description: 'Id of the deposit to refund' }],
+        params: [
+          { name: 'deposit_id', type: 'bigint', description: 'Id of the deposit to refund' },
+        ],
         returns: 'bigint',
         description: 'Refund a deposit to its depositor once the timeout ledger has passed.',
       },
@@ -107,7 +119,13 @@ const CONTRACT_REGISTRY: ContractAbi[] = [
       },
       {
         name: 'set_timeout',
-        params: [{ name: 'timeout_ledgers', type: 'number', description: 'Timeout in ledgers (1–10000000)' }],
+        params: [
+          {
+            name: 'timeout_ledgers',
+            type: 'number',
+            description: 'Timeout in ledgers (1–10000000)',
+          },
+        ],
         returns: 'void',
         description: 'Update the refund timeout for future deposits. Admin only.',
         adminOnly: true,
@@ -150,14 +168,20 @@ const CONTRACT_REGISTRY: ContractAbi[] = [
         name: 'init',
         params: [
           { name: 'admin', type: 'string', description: 'Admin Stellar address' },
-          { name: 'default_fee_bp', type: 'number', description: 'Default fee in basis points (0–500)' },
+          {
+            name: 'default_fee_bp',
+            type: 'number',
+            description: 'Default fee in basis points (0–500)',
+          },
         ],
         returns: 'void',
         description: 'Initialise the fee manager with an admin and starting fee rate.',
       },
       {
         name: 'pause',
-        params: [{ name: 'reason', type: 'string', description: 'Human-readable reason for the pause' }],
+        params: [
+          { name: 'reason', type: 'string', description: 'Human-readable reason for the pause' },
+        ],
         returns: 'void',
         description: 'Trip the circuit breaker. Admin only.',
         adminOnly: true,
@@ -201,7 +225,9 @@ const CONTRACT_REGISTRY: ContractAbi[] = [
       },
       {
         name: 'set_default_rate',
-        params: [{ name: 'fee_bp', type: 'number', description: 'New fee rate in basis points (0–500)' }],
+        params: [
+          { name: 'fee_bp', type: 'number', description: 'New fee rate in basis points (0–500)' },
+        ],
         returns: 'void',
         description: 'Update the default fee rate. Admin only.',
         adminOnly: true,
@@ -239,7 +265,11 @@ const CONTRACT_REGISTRY: ContractAbi[] = [
         params: [
           { name: 'signers', type: 'string[]', description: 'Initial signer addresses (max 20)' },
           { name: 'threshold', type: 'number', description: 'Minimum signatures required' },
-          { name: 'high_value_limit', type: 'bigint', description: 'Threshold above which full quorum is required' },
+          {
+            name: 'high_value_limit',
+            type: 'bigint',
+            description: 'Threshold above which full quorum is required',
+          },
         ],
         returns: 'void',
         description: 'Initialise the multisig with signers and quorum threshold.',
@@ -249,7 +279,11 @@ const CONTRACT_REGISTRY: ContractAbi[] = [
         params: [
           { name: 'proposer', type: 'string', description: 'Address of the proposing signer' },
           { name: 'payload_hash', type: 'Uint8Array', description: '32-byte hash of the payload' },
-          { name: 'expiry_ledger', type: 'number', description: 'Ledger at which the proposal expires' },
+          {
+            name: 'expiry_ledger',
+            type: 'number',
+            description: 'Ledger at which the proposal expires',
+          },
         ],
         returns: 'bigint',
         description: 'Submit a proposal. The proposer must be a registered signer.',
@@ -265,7 +299,9 @@ const CONTRACT_REGISTRY: ContractAbi[] = [
       },
       {
         name: 'execute',
-        params: [{ name: 'proposal_id', type: 'bigint', description: 'Id of the proposal to execute' }],
+        params: [
+          { name: 'proposal_id', type: 'bigint', description: 'Id of the proposal to execute' },
+        ],
         returns: 'void',
         description: 'Execute a proposal that has reached quorum.',
       },
@@ -384,7 +420,11 @@ const CONTRACT_REGISTRY: ContractAbi[] = [
           { name: 'operator', type: 'string', description: 'Operator submitting the sweep' },
           { name: 'asset', type: 'string', description: 'Asset contract address' },
           { name: 'amount', type: 'bigint', description: 'Amount to sweep; must be > 0' },
-          { name: 'destination', type: 'string', description: 'Destination address for swept funds' },
+          {
+            name: 'destination',
+            type: 'string',
+            description: 'Destination address for swept funds',
+          },
         ],
         returns: 'bigint',
         description: 'Register a sweep-target entry and return its id. Blocked while paused.',
@@ -508,9 +548,7 @@ function toCamelCase(snake: string): string {
 function buildClientInterface(contract: ContractAbi): string {
   const methods = contract.entrypoints
     .map((ep) => {
-      const params = ep.params
-        .map((p) => `${toCamelCase(p.name)}: ${p.type}`)
-        .join(', ');
+      const params = ep.params.map((p) => `${toCamelCase(p.name)}: ${p.type}`).join(', ');
       const tags: string[] = [];
       if (ep.adminOnly) tags.push('@adminOnly');
       if (ep.pausable) tags.push('@pausable');
@@ -586,8 +624,10 @@ function generate(): void {
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, output, 'utf-8');
   process.stdout.write(`✔  Generated ${path.relative(process.cwd(), outPath)}\n`);
-  process.stdout.write(`   ${CONTRACT_REGISTRY.length} contracts, ` +
-    `${CONTRACT_REGISTRY.reduce((s, c) => s + c.entrypoints.length, 0)} entrypoints\n`);
+  process.stdout.write(
+    `   ${CONTRACT_REGISTRY.length} contracts, ` +
+      `${CONTRACT_REGISTRY.reduce((s, c) => s + c.entrypoints.length, 0)} entrypoints\n`,
+  );
 }
 
 generate();

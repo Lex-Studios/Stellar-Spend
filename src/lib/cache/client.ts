@@ -15,6 +15,9 @@ export interface CacheClient {
 
 // ─── In-Memory Fallback ───────────────────────────────────────────────────────
 
+/** Once the store holds this many entries, `set` also evicts expired ones (#1673). */
+const SWEEP_THRESHOLD = 500;
+
 class InMemoryCache implements CacheClient {
   private store = new Map<string, { value: string; expiresAt: number | null }>();
 
@@ -29,6 +32,9 @@ class InMemoryCache implements CacheClient {
   }
 
   async set(key: string, value: string, ttlSeconds?: number): Promise<void> {
+    if (this.store.size >= SWEEP_THRESHOLD) {
+      this.sweepExpired();
+    }
     this.store.set(key, {
       value,
       expiresAt: ttlSeconds ? Date.now() + ttlSeconds * 1000 : null,
@@ -37,6 +43,22 @@ class InMemoryCache implements CacheClient {
 
   async del(key: string): Promise<void> {
     this.store.delete(key);
+  }
+
+  /** Removes every entry whose TTL has passed. Returns the number of entries removed. */
+  sweepExpired(now = Date.now()): number {
+    let removed = 0;
+    for (const [key, entry] of this.store) {
+      if (entry.expiresAt !== null && now > entry.expiresAt) {
+        this.store.delete(key);
+        removed++;
+      }
+    }
+    return removed;
+  }
+
+  size(): number {
+    return this.store.size;
   }
 
   async keys(pattern: string): Promise<string[]> {

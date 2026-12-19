@@ -15,7 +15,7 @@
  */
 
 import { test, expect } from '@playwright/test';
-import { injectFreighterStub, mockHorizonAccount, WALLET_ADDRESSES } from './fixtures/wallet-fixtures';
+import { injectFreighterStub, mockHorizonAccount } from './fixtures/wallet-fixtures';
 import { waitForNetworkIdle } from './helpers/wait';
 
 test.describe('Wallet Connect/Disconnect Flows', () => {
@@ -97,7 +97,7 @@ test.describe('Wallet Connect/Disconnect Flows', () => {
     await page.addInitScript(() => {
       const originalIsConnected = window.freighterApi.isConnected;
       window.freighterApi.isConnected = async () => {
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise((resolve) => setTimeout(resolve, 1000));
         return originalIsConnected();
       };
     });
@@ -109,7 +109,9 @@ test.describe('Wallet Connect/Disconnect Flows', () => {
     await page.click('[data-testid="wallet-option-freighter"]');
 
     // Check for loading indicator
-    const loadingIndicator = page.locator('[data-testid="wallet-connecting"], [data-testid="loading-spinner"]');
+    const loadingIndicator = page.locator(
+      '[data-testid="wallet-connecting"], [data-testid="loading-spinner"]',
+    );
     if (await loadingIndicator.isVisible({ timeout: 500 }).catch(() => false)) {
       await expect(loadingIndicator).toBeVisible();
     }
@@ -132,7 +134,9 @@ test.describe('Wallet Connect/Disconnect Flows', () => {
     await page.click('[data-testid="wallet-button"]');
 
     // Click disconnect button
-    const disconnectButton = page.locator('[data-testid="disconnect-wallet-button"], button:has-text("Disconnect")');
+    const disconnectButton = page.locator(
+      '[data-testid="disconnect-wallet-button"], button:has-text("Disconnect")',
+    );
     await expect(disconnectButton).toBeVisible({ timeout: 5000 });
     await disconnectButton.click();
 
@@ -179,7 +183,9 @@ test.describe('Wallet Connect/Disconnect Flows', () => {
     await page.click('[data-testid="wallet-option-freighter"]');
 
     // Assert error or install prompt
-    const errorOrPrompt = page.locator('[data-testid="wallet-error"], [data-testid="install-wallet-prompt"], [role="alert"]');
+    const errorOrPrompt = page.locator(
+      '[data-testid="wallet-error"], [data-testid="install-wallet-prompt"], [role="alert"]',
+    );
     if (await errorOrPrompt.isVisible({ timeout: 3000 }).catch(() => false)) {
       const text = await errorOrPrompt.textContent();
       expect(text).toMatch(/not installed|not found|install/i);
@@ -197,7 +203,10 @@ test.describe('Wallet Connect/Disconnect Flows', () => {
     await page.waitForSelector('[data-testid="wallet-button"]', { timeout: 10000 });
 
     // Store connection state
-    const addressBefore = await page.locator('[data-testid="wallet-address"]').textContent().catch(() => null);
+    const addressBefore = await page
+      .locator('[data-testid="wallet-address"]')
+      .textContent()
+      .catch(() => null);
 
     // Reload page
     await page.reload();
@@ -211,7 +220,10 @@ test.describe('Wallet Connect/Disconnect Flows', () => {
 
     // Verify same address (if displayed)
     if (addressBefore) {
-      const addressAfter = await page.locator('[data-testid="wallet-address"]').textContent().catch(() => null);
+      const addressAfter = await page
+        .locator('[data-testid="wallet-address"]')
+        .textContent()
+        .catch(() => null);
       if (addressAfter) {
         expect(addressAfter).toBe(addressBefore);
       }
@@ -230,7 +242,9 @@ test.describe('Wallet Connect/Disconnect Flows', () => {
 
     // Disconnect
     await page.click('[data-testid="wallet-button"]');
-    const disconnectButton = page.locator('[data-testid="disconnect-wallet-button"], button:has-text("Disconnect")');
+    const disconnectButton = page.locator(
+      '[data-testid="disconnect-wallet-button"], button:has-text("Disconnect")',
+    );
     await disconnectButton.click();
     await page.waitForSelector('[data-testid="connect-wallet-button"]', { timeout: 10000 });
 
@@ -252,7 +266,9 @@ test.describe('Wallet Connect/Disconnect Flows', () => {
     await page.waitForSelector('[data-testid="wallet-modal"]', { timeout: 5000 });
 
     // Click close/cancel button
-    const closeButton = page.locator('[data-testid="modal-close"], [aria-label="Close"], button:has-text("Cancel")');
+    const closeButton = page.locator(
+      '[data-testid="modal-close"], [aria-label="Close"], button:has-text("Cancel")',
+    );
     if (await closeButton.isVisible({ timeout: 2000 }).catch(() => false)) {
       await closeButton.click();
     } else {
@@ -294,13 +310,13 @@ test.describe('Wallet Connect/Disconnect Flows', () => {
     // Attempt multiple rapid connections
     await page.click('[data-testid="connect-wallet-button"]');
     await page.waitForSelector('[data-testid="wallet-modal"]', { timeout: 5000 });
-    
+
     const freighterOption = page.locator('[data-testid="wallet-option-freighter"]');
-    
+
     // Click multiple times rapidly
     await freighterOption.click();
     await freighterOption.click({ timeout: 100 }).catch(() => {});
-    
+
     // Should still connect successfully once
     await page.waitForSelector('[data-testid="wallet-button"]', { timeout: 10000 });
     const walletButton = page.locator('[data-testid="wallet-button"]');
@@ -323,7 +339,7 @@ test.describe('Wallet Connect/Disconnect Flows', () => {
 
     // After selecting wallet
     await page.click('[data-testid="wallet-option-freighter"]');
-    
+
     // Connected state
     await page.waitForSelector('[data-testid="wallet-button"]', { timeout: 10000 });
     const walletButton = page.locator('[data-testid="wallet-button"]');
@@ -332,9 +348,11 @@ test.describe('Wallet Connect/Disconnect Flows', () => {
 
     // Disconnect state
     await walletButton.click();
-    const disconnectButton = page.locator('[data-testid="disconnect-wallet-button"], button:has-text("Disconnect")');
+    const disconnectButton = page.locator(
+      '[data-testid="disconnect-wallet-button"], button:has-text("Disconnect")',
+    );
     await disconnectButton.click();
-    
+
     await page.waitForSelector('[data-testid="connect-wallet-button"]', { timeout: 10000 });
     connectButton = page.locator('[data-testid="connect-wallet-button"]');
     await expect(connectButton).toBeVisible();
@@ -346,7 +364,7 @@ test.describe('Wallet Connect/Disconnect Flows', () => {
     await mockHorizonAccount(page);
 
     // Exercise all major code paths
-    
+
     // 1. Modal open/close
     await page.click('[data-testid="connect-wallet-button"]');
     await page.waitForSelector('[data-testid="wallet-modal"]', { timeout: 5000 });
@@ -367,7 +385,9 @@ test.describe('Wallet Connect/Disconnect Flows', () => {
     await page.waitForTimeout(500);
 
     // 4. Disconnect
-    const disconnectButton = page.locator('[data-testid="disconnect-wallet-button"], button:has-text("Disconnect")');
+    const disconnectButton = page.locator(
+      '[data-testid="disconnect-wallet-button"], button:has-text("Disconnect")',
+    );
     await disconnectButton.click();
     await page.waitForSelector('[data-testid="connect-wallet-button"]', { timeout: 10000 });
 

@@ -4,6 +4,8 @@ import {
   calculateBasisPointsFee,
   percentageToBasisPoints,
   isValidBasisPoints,
+  normalizeFeeMethod,
+  STABLECOIN_FEE_PERCENTAGE_STRING,
 } from './fee-constants';
 
 describe('FEE_CONSTANTS', () => {
@@ -140,5 +142,28 @@ describe('isValidBasisPoints', () => {
   it('rejects non-finite values', () => {
     expect(isValidBasisPoints(Number.POSITIVE_INFINITY)).toBe(false);
     expect(isValidBasisPoints(Number.NEGATIVE_INFINITY)).toBe(false);
+  });
+});
+
+describe('fee method normalization', () => {
+  it('exports platform fee as 0.35% and 35 basis points-equivalent', () => {
+    expect(FEE_CONSTANTS.PLATFORM_FEE_PERCENTAGE).toBe(0.35);
+  });
+
+  it('maps every accepted alias to its canonical fee method', () => {
+    expect(normalizeFeeMethod('USDC')).toBe('stablecoin');
+    expect(normalizeFeeMethod('stablecoin')).toBe('stablecoin');
+    expect(normalizeFeeMethod('XLM')).toBe('native');
+    expect(normalizeFeeMethod('native')).toBe('native');
+  });
+
+  it('returns undefined for unknown or prototype-inherited keys', () => {
+    expect(normalizeFeeMethod('BTC')).toBeUndefined();
+    expect(normalizeFeeMethod('toString')).toBeUndefined();
+    expect(normalizeFeeMethod('')).toBeUndefined();
+  });
+
+  it('exposes the stablecoin fee as a decimal string', () => {
+    expect(STABLECOIN_FEE_PERCENTAGE_STRING).toBe('0.5');
   });
 });

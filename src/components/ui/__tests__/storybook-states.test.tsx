@@ -16,7 +16,11 @@ describe('shared primitive Storybook states (#1614)', () => {
     const { rerender } = render(<Button disabled>Pay</Button>);
     expect(screen.getByRole('button', { name: 'Pay' })).toBeDisabled();
 
-    rerender(<Button isLoading ariaLabel="Pay">Pay</Button>);
+    rerender(
+      <Button isLoading ariaLabel="Pay">
+        Pay
+      </Button>,
+    );
     const loading = screen.getByRole('button', { name: 'Pay' });
     expect(loading).toBeDisabled();
     expect(loading).toHaveAttribute('aria-busy', 'true');

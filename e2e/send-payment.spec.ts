@@ -38,7 +38,6 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import {
-import { waitForNetworkIdle } from "./helpers/wait";
   injectFreighterStub,
   mockHorizonAccount,
   mockOfframpApis,
@@ -46,9 +45,9 @@ import { waitForNetworkIdle } from "./helpers/wait";
   seedTransactionHistory,
   WALLET_ADDRESSES,
   MOCK_PAYMENT,
-  MOCK_QUOTE,
   MOCK_SUBMIT_RESULT,
 } from './fixtures/wallet-fixtures';
+import { waitForNetworkIdle } from './helpers/wait';
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3001';
 
@@ -224,7 +223,10 @@ test.describe('Send Payment — Stage 2: Quote', () => {
     }
 
     // NGN or ₦ should appear somewhere on the page
-    const ngnVisible = await page.getByText(/NGN|₦/).isVisible({ timeout: 4_000 }).catch(() => false);
+    const ngnVisible = await page
+      .getByText(/NGN|₦/)
+      .isVisible({ timeout: 4_000 })
+      .catch(() => false);
     if (ngnVisible) {
       await expect(page.getByText(/NGN|₦/).first()).toBeVisible();
     }
@@ -293,11 +295,6 @@ test.describe('Send Payment — Stage 4: Confirm & Submit', () => {
   });
 
   test('submit-soroban API is called during payment submission', async ({ page }) => {
-    let submitApiCalled = false;
-    page.on('request', (req) => {
-      if (req.url().includes('/api/offramp/bridge/submit-soroban')) submitApiCalled = true;
-    });
-
     await page.goto(BASE_URL);
     await page.waitForLoadState('networkidle');
     await connectFreighterViaUI(page);
@@ -544,7 +541,10 @@ test.describe('Send Payment — Full Happy Path (Integrated)', () => {
         !e.includes('Non-Error promise rejection') &&
         !e.includes('Script error'),
     );
-    expect(fatalErrors, `Unhandled JS errors during full flow: ${fatalErrors.join('; ')}`).toHaveLength(0);
+    expect(
+      fatalErrors,
+      `Unhandled JS errors during full flow: ${fatalErrors.join('; ')}`,
+    ).toHaveLength(0);
 
     // No 500 redirect
     expect(page.url()).not.toContain('/500');

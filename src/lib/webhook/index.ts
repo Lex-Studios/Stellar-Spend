@@ -4,6 +4,12 @@
  * Exports all webhook system components for easy consumption.
  */
 
+// Local bindings for the default export below (re-exports do not create local names).
+import { WebhookRegistryImpl } from './core/registry';
+import { WebhookFactory } from './factory';
+import { PaycrestWebhookProvider } from './providers/paycrest-provider';
+import { TransactionUpdateHandler } from './handlers/transaction-update-handler';
+
 // Core abstractions
 export {
   WebhookEvent,

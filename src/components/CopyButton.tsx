@@ -49,7 +49,7 @@ export function CopyButton({
       const isMod = e.ctrlKey || e.metaKey;
       if (isMod && e.shiftKey && e.key.toLowerCase() === keyboardShortcut.toLowerCase()) {
         e.preventDefault();
-        handleCopy();
+        void handleCopy();
       }
     };
 

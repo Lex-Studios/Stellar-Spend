@@ -19,7 +19,13 @@ export function get(id: string): CacheEntry | undefined {
   return cache.get(buildKey(id));
 }
 
+/** Once the cache holds this many entries, `set` also evicts stale ones. */
+const PRUNE_THRESHOLD = 500;
+
 export function set(id: string, entry: CacheEntry): void {
+  if (cache.size >= PRUNE_THRESHOLD) {
+    prune();
+  }
   cache.set(buildKey(id), entry);
 }
 
@@ -36,6 +42,26 @@ export function isFresh(entry: CacheEntry): boolean {
   return age < TTL_MS;
 }
 
-function clear(): void {
+/**
+ * Evicts entries that are no longer fresh so long-running servers do not grow the cache
+ * without bound (#1673). Returns the number of entries removed.
+ */
+export function prune(): number {
+  let removed = 0;
+  for (const [key, entry] of cache) {
+    if (!isFresh(entry)) {
+      cache.delete(key);
+      removed++;
+    }
+  }
+  return removed;
+}
+
+export function clear(): void {
   cache.clear();
+}
+
+/** Number of entries currently held, including stale ones not yet pruned. */
+export function size(): number {
+  return cache.size;
 }

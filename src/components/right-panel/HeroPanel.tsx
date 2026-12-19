@@ -2,7 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import { type RightPanelProps, getCurrencySymbol, formatFiat, formatRate } from './types';
+import { type RightPanelProps, getCurrencySymbol, formatRate } from './types';
+import { formatFiatAmount } from '@/lib/format';
 
 export function HeroPanel({
   isConnected,
@@ -48,7 +49,7 @@ export function HeroPanel({
     heroLabel = 'ESTIMATED PAYOUT';
     heroValue = (
       <span className={cn('text-[#c9a962] transition-colors duration-300', flash && 'text-white')}>
-        {formatFiat(liveDestination ?? quote!.destinationAmount, currency || quote!.currency)}
+        {formatFiatAmount(liveDestination ?? quote!.destinationAmount, currency || quote!.currency)}
       </span>
     );
     heroMeta = `Rate: ${formatRate(effectiveRate ?? quote!.rate, currency || quote!.currency)}`;

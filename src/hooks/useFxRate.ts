@@ -70,12 +70,12 @@ export function useFxRate(): UseFxRateResult {
 
   useEffect(() => {
     mountedRef.current = true;
-    fetchRate();
+    void fetchRate();
     resetCountdown();
     timerRef.current = setInterval(fetchRate, INTERVAL);
 
     function onVisibility() {
-      if (document.visibilityState === 'visible') fetchRate();
+      if (document.visibilityState === 'visible') void fetchRate();
     }
     document.addEventListener('visibilitychange', onVisibility);
 
