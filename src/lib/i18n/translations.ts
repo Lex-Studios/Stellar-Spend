@@ -389,7 +389,8 @@ export const en: TranslationKeys = {
     delete_account: 'Delete Account',
     delete_account_description: 'Permanently delete your account and all associated data',
     delete_account_confirm: 'Are you sure you want to delete your account?',
-    delete_account_warning: 'This action cannot be undone. All your data will be permanently deleted.',
+    delete_account_warning:
+      'This action cannot be undone. All your data will be permanently deleted.',
     delete_account_type_confirm: 'Type DELETE to confirm',
     account_deleted: 'Account deleted',
     reset_confirm: 'Are you sure you want to reset all settings to their defaults?',
@@ -643,7 +644,8 @@ export const en: TranslationKeys = {
     transaction_swap_settings_deadline_invalid: 'Invalid deadline',
     transaction_swap_settings_expert_mode: 'Expert Mode',
     transaction_swap_settings_expert_mode_description: 'Skip confirmation screens',
-    transaction_swap_settings_expert_mode_warning: 'Expert mode skips confirmation screens. Use with caution.',
+    transaction_swap_settings_expert_mode_warning:
+      'Expert mode skips confirmation screens. Use with caution.',
     transaction_swap_settings_saved: 'Swap settings saved',
     transaction_swap_settings_reset: 'Swap settings reset',
     transaction_swap_settings_reset_confirm: 'Reset swap settings to defaults?',
@@ -653,25 +655,31 @@ export const en: TranslationKeys = {
     transaction_swap_settings_close_button: 'Close',
     transaction_swap_settings_title: 'Swap Settings',
     transaction_swap_settings_description: 'Configure your swap preferences',
-    transaction_swap_settings_slippage_description: 'Your transaction will revert if the price changes unfavorably by more than this percentage.',
-    transaction_swap_settings_deadline_description: 'Your transaction will revert if it is pending for more than this long.',
-    transaction_swap_settings_expert_mode_description_long: 'Expert mode allows high slippage trades and skips confirmation screens. Only use if you know what you are doing.',
+    transaction_swap_settings_slippage_description:
+      'Your transaction will revert if the price changes unfavorably by more than this percentage.',
+    transaction_swap_settings_deadline_description:
+      'Your transaction will revert if it is pending for more than this long.',
+    transaction_swap_settings_expert_mode_description_long:
+      'Expert mode allows high slippage trades and skips confirmation screens. Only use if you know what you are doing.',
     transaction_swap_settings_expert_mode_enable: 'Enable Expert Mode',
     transaction_swap_settings_expert_mode_disable: 'Disable Expert Mode',
     transaction_swap_settings_expert_mode_enabled: 'Expert mode enabled',
     transaction_swap_settings_expert_mode_disabled: 'Expert mode disabled',
     transaction_swap_settings_expert_mode_confirm: 'Are you sure you want to enable expert mode?',
-    transaction_swap_settings_expert_mode_confirm_description: 'Expert mode skips confirmation screens and allows high slippage trades. You could lose funds.',
+    transaction_swap_settings_expert_mode_confirm_description:
+      'Expert mode skips confirmation screens and allows high slippage trades. You could lose funds.',
     transaction_swap_settings_expert_mode_confirm_button: 'I understand, enable expert mode',
     transaction_swap_settings_expert_mode_cancel_button: 'Cancel',
     transaction_swap_settings_expert_mode_close_button: 'Close',
     transaction_swap_settings_expert_mode_title: 'Enable Expert Mode',
-    transaction_swap_settings_expert_mode_description_short: 'Expert mode skips confirmation screens.',
+    transaction_swap_settings_expert_mode_description_short:
+      'Expert mode skips confirmation screens.',
     transaction_swap_settings_expert_mode_warning_short: 'Use with caution.',
     transaction_swap_settings_expert_mode_enabled_short: 'Expert mode enabled.',
     transaction_swap_settings_expert_mode_disabled_short: 'Expert mode disabled.',
     transaction_swap_settings_expert_mode_confirm_short: 'Enable expert mode?',
-    transaction_swap_settings_expert_mode_confirm_description_short: 'This skips confirmation screens.',
+    transaction_swap_settings_expert_mode_confirm_description_short:
+      'This skips confirmation screens.',
     transaction_swap_settings_expert_mode_confirm_button_short: 'Enable',
     transaction_swap_settings_expert_mode_cancel_button_short: 'Cancel',
     transaction_swap_settings_expert_mode_close_button_short: 'Close',
@@ -737,4 +745,5 @@ export const en: TranslationKeys = {
     transaction_swap_settings_expert_mode_close_button_pico: 'Close',
     transaction_swap_settings_expert_mode_title_pico: 'Expert Mode',
     transaction_swap_settings_expert_mode_description_femto: 'Skips confirmations.',
-    transaction_swap_settings_expert_mode
+  },
+};

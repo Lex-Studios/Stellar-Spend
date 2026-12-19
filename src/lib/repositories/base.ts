@@ -71,10 +71,7 @@ export function toDatabaseError(error: unknown, operation?: string): DatabaseErr
  * @param operation The operation name used for error context.
  * @param fn        The async function performing the DB work.
  */
-export async function withDatabaseError<T>(
-  operation: string,
-  fn: () => Promise<T>,
-): Promise<T> {
+export async function withDatabaseError<T>(operation: string, fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (error) {
@@ -91,4 +88,3 @@ function extractErrorMessage(error: unknown): string {
   }
   return 'Database operation failed';
 }
-</｜｜DSML｜｜ parameter>

@@ -66,7 +66,6 @@ function resolveUrl(url: string): string {
   const trimmedPath = url.startsWith('/') ? url : `/${url}`;
   return `${trimmedBase}${trimmedPath}`;
 }
-=======
 
 /**
  * Normalize API errors into a consistent shape
@@ -169,9 +168,10 @@ export async function apiRequest<T = unknown>(
     const responseBody = await parseJsonResponse(response);
 
     if (!response.ok) {
+      const errorBody = responseBody as { error?: { message?: string } | string } | null;
       const errorMessage =
-        (responseBody as any)?.error?.message ||
-        (responseBody as any)?.error ||
+        (typeof errorBody?.error === 'object' ? errorBody.error.message : undefined) ||
+        (typeof errorBody?.error === 'string' ? errorBody.error : undefined) ||
         (typeof responseBody === 'string' ? responseBody : null) ||
         `Request failed with status ${response.status}`;
 
