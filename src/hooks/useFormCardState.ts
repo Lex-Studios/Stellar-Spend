@@ -292,3 +292,5 @@ export function useFormCardState({
     submitOfframp,
   };
 }
+
+export type FormCardState = ReturnType<typeof useFormCardState>;

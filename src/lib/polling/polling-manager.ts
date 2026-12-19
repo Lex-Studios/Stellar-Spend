@@ -248,10 +248,15 @@ export function usePollingManager(config: PollingConfig): {
           }
 
           // Backoff sleep (Req 1.1, 1.2, 1.3)
+          // The timer is cleared when the sleep is woken early (stop or tab resume),
+          // so no timeout is left pending after the loop has moved on (#1673).
           const delay = calculateBackoff(attemptNumber, config);
           await new Promise<void>((resolve) => {
-            sleepResolveRef.current = resolve;
-            setTimeout(resolve, delay);
+            const timer = setTimeout(resolve, delay);
+            sleepResolveRef.current = () => {
+              clearTimeout(timer);
+              resolve();
+            };
           });
           sleepResolveRef.current = null;
         }

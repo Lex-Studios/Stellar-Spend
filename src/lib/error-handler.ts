@@ -51,8 +51,22 @@ export class ErrorHandler {
       return NextResponse.json(response, { status: error.status });
     }
 
-    const context = this.createErrorContext(error, statusCode);
-    const response = this.formatResponse(context);
+    // Map database errors to a server error (or their own status when present)
+    if (isError(error) && error.name === 'DatabaseError') {
+      const dbStatus =
+        typeof (error as { statusCode?: number }).statusCode === 'number'
+          ? (error as { statusCode?: number }).statusCode!
+          : ERROR_STATUS_CODES[ErrorType.SERVER_ERROR];
+      const context: ExtendedErrorContext = {
+        originalError: error,
+        statusCode: dbStatus,
+        errorType: ErrorType.SERVER_ERROR,
+        message: error.message,
+        details: (error as { details?: Record<string, unknown> }).details,
+        requestId,
+      };
+      return this.respond(context);
+    }
 
     return NextResponse.json(response, { status: context.statusCode });
   }

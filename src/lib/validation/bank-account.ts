@@ -1,23 +1,30 @@
 // src/lib/validation/bank-account.ts
 
-import type { ValidationResult } from './rules';
-
-export type { ValidationResult } from './rules';
+/** Result of a bank field check; failures carry a human-readable `message`. */
+export interface BankValidationResult {
+  valid: boolean;
+  message?: string;
+}
 
 /**
  * Supported bank account field types.
  */
 export type BankFieldType =
   | 'accountNumber'
+  | 'account'
   | 'routingNumber'
+  | 'routing'
   | 'iban'
   | 'accountHolder'
   | 'bankName';
 
 /**
- * A country-specific validator function. Returns a ValidationResult.
+ * A country-specific validator function. Returns a BankValidationResult.
  */
-export type CountryValidator = (value: string) => ValidationResult;
+export type CountryValidator = (value: string) => BankValidationResult;
+
+/** Alias used by the `@/lib/bank-validation` facade. */
+export type CountryValidatorFn = CountryValidator;
 
 const countryValidators: Record<string, CountryValidator> = {};
 
@@ -46,11 +53,20 @@ export function getCountryValidator(countryCode: string): CountryValidator | und
   return countryValidators[countryCode.toUpperCase()];
 }
 
-function ok(): ValidationResult {
+/**
+ * Clear all registered country validators. Primarily useful for tests.
+ */
+export function clearCountryValidators(): void {
+  for (const key of Object.keys(countryValidators)) {
+    delete countryValidators[key];
+  }
+}
+
+function ok(): BankValidationResult {
   return { valid: true };
 }
 
-function fail(message: string): ValidationResult {
+function fail(message: string): BankValidationResult {
   return { valid: false, message };
 }
 
@@ -58,7 +74,7 @@ function fail(message: string): ValidationResult {
  * Validate a bank account number.
  * Accepts 4-17 digits, optionally separated by spaces or hyphens.
  */
-export function validateAccountNumber(value: string): ValidationResult {
+export function validateAccountNumber(value: string): BankValidationResult {
   const trimmed = (value ?? '').trim();
   if (!trimmed) {
     return fail('Account number is required');
@@ -77,7 +93,7 @@ export function validateAccountNumber(value: string): ValidationResult {
  * Validate a routing number (US ABA routing number).
  * Must be exactly 9 digits and pass the ABA checksum.
  */
-export function validateRoutingNumber(value: string): ValidationResult {
+export function validateRoutingNumber(value: string): BankValidationResult {
   const trimmed = (value ?? '').trim();
   if (!trimmed) {
     return fail('Routing number is required');
@@ -101,7 +117,7 @@ export function validateRoutingNumber(value: string): ValidationResult {
  * Validate an IBAN.
  * Performs basic structural checks and the mod-97 checksum.
  */
-export function validateIBAN(value: string): ValidationResult {
+export function validateIBAN(value: string): BankValidationResult {
   const trimmed = (value ?? '').replace(/\s+/g, '').toUpperCase();
   if (!trimmed) {
     return fail('IBAN is required');
@@ -134,7 +150,7 @@ export function validateBankField(
   type: BankFieldType,
   value: string,
   countryCode?: string,
-): ValidationResult {
+): BankValidationResult {
   if (countryCode) {
     const countryValidator = getCountryValidator(countryCode);
     if (countryValidator) {
@@ -147,8 +163,10 @@ export function validateBankField(
 
   switch (type) {
     case 'accountNumber':
+    case 'account':
       return validateAccountNumber(value);
     case 'routingNumber':
+    case 'routing':
       return validateRoutingNumber(value);
     case 'iban':
       return validateIBAN(value);
