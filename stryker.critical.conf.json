@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-js/master/packages/core/schema/stryker-schema.json",
+  "version": "7",
+  "testRunner": "vitest",
+  "coverageAnalysis": "perTest",
+  "mutate": [
+    "src/lib/fee-calculation.ts",
+    "src/lib/ledger/entries.ts",
+    "src/lib/validation/rules.ts"
+  ],
+  "reporters": ["progress", "clear-text", "html", "json"],
+  "htmlReporter": {
+    "fileName": "./mutation-report/critical/index.html"
+  },
+  "jsonReporter": {
+    "fileName": "./mutation-report/critical/mutation-report.json"
+  },
+  "thresholds": {
+    "high": 80,
+    "low": 70,
+    "break": 70
+  },
+  "timeoutMS": 8000,
+  "timeoutFactor": 1.5,
+  "maxConcurrentTestRunners": 4,
+  "checkers": [],
+  "vitest": {
+    "configFile": "vitest.mutation.critical.config.ts"
+  }
+}
