@@ -7,34 +7,32 @@
  * hand-rolled equivalents so that contract changes surface as compile errors.
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /** Error variants from `stellar-spend-shared::errors::ContractError`. */
 export enum ContractError {
-  Unauthorized        = 1,
-  InvalidAmount       = 2,
-  NotFound            = 3,
-  AlreadyProcessed    = 4,
-  Expired             = 5,
-  BelowThreshold      = 6,
-  Paused              = 7,
-  Reentrant           = 8,
-  Overflow            = 9,
-  ContractFault       = 10,
-  AlreadyInitialized  = 11,
-  NotInitialized      = 12,
-  MigrationRequired   = 13,
+  Unauthorized = 1,
+  InvalidAmount = 2,
+  NotFound = 3,
+  AlreadyProcessed = 4,
+  Expired = 5,
+  BelowThreshold = 6,
+  Paused = 7,
+  Reentrant = 8,
+  Overflow = 9,
+  ContractFault = 10,
+  AlreadyInitialized = 11,
+  NotInitialized = 12,
+  MigrationRequired = 13,
   SchemaVersionUnsupported = 14,
   SchemaAlreadyCurrent = 15,
-  InvalidInput        = 16,
-  ArithmeticOverflow  = 17,
+  InvalidInput = 16,
+  ArithmeticOverflow = 17,
   InsufficientBalance = 18,
 }
 
 /** Status of an escrow deposit. */
 export enum EscrowStatus {
-  Pending  = 'Pending',
-  Active   = 'Active',
+  Pending = 'Pending',
+  Active = 'Active',
   Disputed = 'Disputed',
   Resolved = 'Resolved',
   Cancelled = 'Cancelled',
@@ -42,30 +40,30 @@ export enum EscrowStatus {
 
 /** An escrow deposit record (schema v2). */
 export interface EscrowDeposit {
-  depositor:     string;
-  amount:        bigint;
+  depositor: string;
+  amount: bigint;
   bridgeAddress: string;
-  timestamp:     bigint;
+  timestamp: bigint;
   timeoutLedger: number;
-  status:        EscrowStatus;
-  feeBps:        number;
+  status: EscrowStatus;
+  feeBps: number;
 }
 
 /** Status of a scavenger sweep entry. */
 export enum SweepStatus {
-  Pending  = 'Pending',
-  Swept    = 'Swept',
+  Pending = 'Pending',
+  Swept = 'Swept',
   Rejected = 'Rejected',
 }
 
 /** A scavenger sweep-target entry (schema v1). */
 export interface ScavengerEntry {
-  asset:          string;
-  amount:         bigint;
-  destination:    string;
-  operator:       string;
-  registeredAt:   number;
-  status:         SweepStatus;
+  asset: string;
+  amount: bigint;
+  destination: string;
+  operator: string;
+  registeredAt: number;
+  status: SweepStatus;
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -99,7 +97,12 @@ export interface EscrowContractClient {
   /**
    * Record a deposit and return its numeric id.
    */
-  deposit(depositor: string, amount: bigint, bridgeAddress: string, feeBps: number): Promise<bigint>;
+  deposit(
+    depositor: string,
+    amount: bigint,
+    bridgeAddress: string,
+    feeBps: number,
+  ): Promise<bigint>;
 
   /**
    * Release a deposit to the recipient. Settlement authority only.

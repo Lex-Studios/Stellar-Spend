@@ -18,7 +18,7 @@
  * Coverage target: ≥85% of webhook core logic
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Mock setup
@@ -150,11 +150,11 @@ describe('Webhook Integration — Signature Validation (Issue #1505)', () => {
     const nonce = 'test-nonce-001';
 
     const req = makeWebhookRequest(body, sig, timestamp, nonce);
-    
+
     // Simulate handler validating signature
     const receivedSig = req.headers.get('X-Webhook-Signature');
     const computedSig = await hmacHex(body, 'test-webhook-secret');
-    
+
     expect(receivedSig).toBe(computedSig);
   });
 
@@ -205,7 +205,7 @@ describe('Webhook Integration — Timestamp Validation (Issue #1505)', () => {
     const payload = makeWebhookPayload('payment_order.settled');
     const body = JSON.stringify(payload);
     const sig = await hmacHex(body, 'test-webhook-secret');
-    
+
     // Timestamp within window (2 minutes ago)
     const recentTimestamp = String(Date.now() - 2 * 60 * 1000);
     const req = makeWebhookRequest(body, sig, recentTimestamp, 'nonce-recent');
@@ -285,7 +285,7 @@ describe('Webhook Integration — Nonce Replay Detection (Issue #1505)', () => {
 
   it('rejects duplicate nonce (replay attack)', async () => {
     const nonce = 'nonce-replay-attempt';
-    
+
     // First request
     if (!nonceStore.has(nonce)) {
       nonceStore.add(nonce);
@@ -311,10 +311,6 @@ describe('Webhook Integration — Nonce Replay Detection (Issue #1505)', () => {
   });
 
   it('detects and rejects replay of previous transaction', async () => {
-    const payload = makeWebhookPayload('payment_order.settled', { id: 'order-replay-test' });
-    const body = JSON.stringify(payload);
-    const sig = await hmacHex(body, 'test-webhook-secret');
-    const timestamp = String(Date.now());
     const replayNonce = 'replay-nonce-critical';
 
     // First delivery

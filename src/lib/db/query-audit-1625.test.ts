@@ -23,7 +23,10 @@ describe('index and query audit (#1625)', () => {
 
   it('provides reversible indexes for the audited transaction lookup paths', () => {
     const up = readFileSync(join(process.cwd(), 'migrations/029_add_query_indexes.sql'), 'utf8');
-    const down = readFileSync(join(process.cwd(), 'migrations/029_add_query_indexes.down.sql'), 'utf8');
+    const down = readFileSync(
+      join(process.cwd(), 'migrations/029_add_query_indexes.down.sql'),
+      'utf8',
+    );
 
     for (const name of [
       'idx_transactions_user_address',

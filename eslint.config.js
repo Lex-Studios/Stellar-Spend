@@ -104,23 +104,8 @@ export default [
           jsx: true,
         },
         // Type-aware rules (e.g. no-floating-promises) need a TypeScript
-        // project; without it ESLint crashes on every TypeScript file.
-        projectService: {
-          allowDefaultProject: [
-            '*.js',
-            '*.mjs',
-            '*.ts',
-            'e2e/*.ts',
-            'e2e/*/*.ts',
-            'scripts/*.ts',
-            'scripts/*/*.ts',
-            'tests/*.ts',
-            'tests/*/*.ts',
-            'tests/*/*/*.ts',
-            '.storybook/*.ts',
-            '.storybook/*.tsx',
-          ],
-        },
+        // project covering every linted file; without it ESLint crashes.
+        project: './tsconfig.eslint.json',
         tsconfigRootDir: resolve(__dirname),
       },
     },

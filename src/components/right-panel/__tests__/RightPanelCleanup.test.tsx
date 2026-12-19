@@ -44,9 +44,9 @@ describe('right-panel formatting helpers (#1595)', () => {
   });
 
   it('formatNetworkFee reports the fixed 2.50 USDC fee when a quote exists', () => {
-    expect(
-      formatNetworkFee({ destinationAmount: '100', rate: 1600, currency: 'NGN' }),
-    ).toBe('2.50 USDC');
+    expect(formatNetworkFee({ destinationAmount: '100', rate: 1600, currency: 'NGN' })).toBe(
+      '2.50 USDC',
+    );
   });
 });
 

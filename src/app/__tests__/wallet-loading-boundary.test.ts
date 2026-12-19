@@ -19,7 +19,9 @@ describe('wallet loading boundary', () => {
 
   it('keeps the wallet SDK out of the initial wallet module graph', () => {
     const adapter = source('lib/wallets/freighter.adapter.ts');
-    expect(adapter).not.toMatch(/import\s+\*\s+as\s+freighterApi\s+from\s+['"]@stellar\/freighter-api['"]/);
+    expect(adapter).not.toMatch(
+      /import\s+\*\s+as\s+freighterApi\s+from\s+['"]@stellar\/freighter-api['"]/,
+    );
     expect(adapter).toMatch(/import\(['"]@stellar\/freighter-api['"]\)/);
   });
 });
