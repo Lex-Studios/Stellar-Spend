@@ -1,7 +1,7 @@
 /**
  * Sentry edge-runtime configuration.
  *
- * Extends the shared base from `src/lib/sentryShared`. The edge runtime does
+ * Extends the shared base from `src/lib/sentry-shared.ts`. The edge runtime does
  * not support Node.js integrations (profiling, OpenTelemetry), so only the
  * common options are applied.
  *
