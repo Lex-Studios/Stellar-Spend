@@ -1,0 +1,59 @@
+# Gitleaks exceptions — each fingerprint below was reviewed and is a known false positive.
+# Re-run `gitleaks detect --config .gitleaks.toml` after changing this file.
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (src/lib/onramp/adapters/moonpay-adapter.test.ts:14)
+5d5fcbe31fbfc3219ea1396eedbff7cdcb439b0b:src/lib/onramp/adapters/moonpay-adapter.test.ts:generic-api-key:14
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (src/lib/offramp/adapters/__tests__/paycrest-adapter-http.test.ts:29)
+963466dfb688b61641e2e64e14db1eef5964d42c:src/lib/offramp/adapters/__tests__/paycrest-adapter-http.test.ts:generic-api-key:29
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (docs/api-reference-v1.md:46)
+62f2bca09d220635dd8a9b3eaace50e8076912f3:docs/api-reference-v1.md:generic-api-key:46
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (docs/api-reference-v1.md:46)
+320a2368cbcd640dd7ecd1d07a39d7a83b1f21c9:docs/api-reference-v1.md:generic-api-key:46
+
+# Synthetic fixture value (dummy key or seed hash) used in e2e data, not a real Stellar secret. (test-secret.txt:1)
+473259d181c354a871cc7035f7ee5756ad15c1f9:test-secret.txt:stellar-secret-key:1
+
+# Synthetic fixture value (dummy key or seed hash) used in e2e data, not a real Stellar secret. (e2e/fixtures/wallet-fixtures.ts:360)
+f687e042e36d80b8e5cd1db873972c05cedcb468:e2e/fixtures/wallet-fixtures.ts:stellar-secret-key:360
+
+# Synthetic fixture value (dummy key or seed hash) used in e2e data, not a real Stellar secret. (e2e/payment-flow.spec.ts:105)
+2b2c11ced4510769d9ccc2260c6a8a74ec0d3f90:e2e/payment-flow.spec.ts:stellar-secret-key:105
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (docs/api.md:86)
+4ca918fd64c7faf210b5d9aae449fd77eb7f2164:docs/api.md:generic-api-key:86
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (docs/api.md:92)
+4ca918fd64c7faf210b5d9aae449fd77eb7f2164:docs/api.md:generic-api-key:92
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (docs/rate-limiting.md:182)
+692b88fe5dffbf198dae3505d33ec5aebbe959fe:docs/rate-limiting.md:generic-api-key:182
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (docs/api.md:49)
+ca58a60310125a0d6b94c9b4be716734ceca1442:docs/api.md:generic-api-key:49
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (docs/api-reference-v1.md:46)
+docs/api-reference-v1.md:generic-api-key:46
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (docs/api.md:90)
+docs/api.md:generic-api-key:90
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (docs/api.md:96)
+docs/api.md:generic-api-key:96
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (docs/api.md:135)
+docs/api.md:generic-api-key:135
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (docs/rate-limiting.md:182)
+docs/rate-limiting.md:generic-api-key:182
+
+# Synthetic fixture value (dummy key or seed hash) used in e2e data, not a real Stellar secret. (e2e/payment-flow.spec.ts:106)
+e2e/payment-flow.spec.ts:stellar-secret-key:106
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (src/lib/offramp/adapters/__tests__/paycrest-adapter-http.test.ts:29)
+src/lib/offramp/adapters/__tests__/paycrest-adapter-http.test.ts:generic-api-key:29
+
+# Placeholder/example API key in docs or unit-test fixtures (e.g. sk_live_abc123, pk_test_abc123). Not a real credential. (src/lib/onramp/adapters/moonpay-adapter.test.ts:14)
+src/lib/onramp/adapters/moonpay-adapter.test.ts:generic-api-key:14

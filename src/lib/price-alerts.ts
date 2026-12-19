@@ -1,4 +1,5 @@
 import { logger } from '@/lib/logger';
+import { startPolling, type StopPolling } from '@/lib/polling/interval';
 import crypto from 'crypto';
 
 export type AlertType = 'above' | 'below';
@@ -47,7 +48,7 @@ if (!globalAlerts._priceAlerts) {
 export class PriceAlertStorage {
   private static readonly STORAGE_KEY = 'stellar_spend_price_alerts';
   private static readonly POLL_INTERVAL = 60000;
-  private static pollingInterval: NodeJS.Timeout | null = null;
+  private static stopPolling: StopPolling | null = null;
 
   static createAlert(
     alert: Omit<
@@ -196,9 +197,9 @@ export class PriceAlertStorage {
     onAlert: (alerts: PriceAlert[]) => void,
     getPrices: () => Promise<Record<string, number>>,
   ) {
-    if (this.pollingInterval) return;
+    if (this.stopPolling) return;
 
-    this.pollingInterval = setInterval(async () => {
+    this.stopPolling = startPolling(async () => {
       try {
         const prices = await getPrices();
         const triggered = this.checkAlerts(prices);
@@ -212,9 +213,9 @@ export class PriceAlertStorage {
   }
 
   static stopMonitoring() {
-    if (this.pollingInterval) {
-      clearInterval(this.pollingInterval);
-      this.pollingInterval = null;
+    if (this.stopPolling) {
+      this.stopPolling();
+      this.stopPolling = null;
     }
   }
 

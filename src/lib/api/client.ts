@@ -127,17 +127,13 @@ async function parseJsonResponse(response: JsonParsable): Promise<unknown> {
  * const user = await apiRequest<User>('/api/users/123', { method: 'GET' });
  * const created = await apiPost<User>('/api/users', { name: 'John' });
  */
-export async function apiRequest<T = unknown>(
-  url: string,
-  config: ApiRequestConfig = {},
-): Promise<T> {
+async function apiRequest<T = unknown>(url: string, config: ApiRequestConfig = {}): Promise<T> {
   const { method = 'GET', headers = {}, body, timeout = 30000, credentials, cache } = config;
 
   const fetchInit: RequestInit = {
     method,
     headers: {
       'Content-Type': 'application/json',
-      ...clientDefaults.headers,
       ...headers,
     },
   };
@@ -158,7 +154,7 @@ export async function apiRequest<T = unknown>(
     const abortController = new AbortController();
     const timeoutId = setTimeout(() => abortController.abort(), timeout);
 
-    const response = await fetch(resolveUrl(url), {
+    const response = await fetch(url, {
       ...fetchInit,
       signal: abortController.signal,
     });
@@ -227,23 +223,3 @@ export async function apiPut<T = unknown>(
 export async function apiDelete<T = unknown>(url: string, config?: ApiRequestConfig): Promise<T> {
   return apiRequest<T>(url, { ...config, method: 'DELETE' });
 }
-
-/**
- * Namespaced entry point for the typed API client.
- *
- * const flags = await apiClient.get<FeatureFlags>('/api/admin/feature-flags');
- * await apiClient.post('/api/v1/sync/settings', { wallet, syncEnabled: true });
- */
-const apiClient = {
-  request: apiRequest,
-  get: apiGet,
-  post: apiPost,
-  patch: apiPatch,
-  put: apiPut,
-  delete: apiDelete,
-  configure: configureApiClient,
-  reset: resetApiClient,
-};
-
-export { apiClient };
-export default apiClient;

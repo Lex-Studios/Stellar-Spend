@@ -21,7 +21,7 @@ export function showBrowserNotification(title: string, options: NotificationOpti
   }
 
   // Otherwise, we need to request permission
-  Notification.requestPermission().then((permission) => {
+  void Notification.requestPermission().then((permission) => {
     if (permission === 'granted') {
       new Notification(title, {
         body: options.body || '',

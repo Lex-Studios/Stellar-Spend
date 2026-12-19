@@ -62,7 +62,11 @@ describe('notificationReducer (#1594)', () => {
   });
 
   it('LOAD_START clears a previous error', () => {
-    const errored: NotificationState = { ...initialNotificationState, loading: false, error: 'boom' };
+    const errored: NotificationState = {
+      ...initialNotificationState,
+      loading: false,
+      error: 'boom',
+    };
     const next = notificationReducer(errored, { type: 'LOAD_START' });
     expect(next.loading).toBe(true);
     expect(next.error).toBeNull();

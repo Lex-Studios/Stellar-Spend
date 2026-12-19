@@ -6,11 +6,19 @@ export interface ResolvedFieldProps {
   value: string;
   loading?: boolean;
   placeholder?: string;
+  /** Lookup failure message, e.g. "Account not found". */
+  error?: string;
 }
 
-export function ResolvedField({ label, value, loading, placeholder = '—' }: ResolvedFieldProps) {
-  const isResolved = Boolean(value) && !loading;
-  const statusText = loading ? 'Resolving...' : value ? value : placeholder;
+export function ResolvedField({
+  label,
+  value,
+  loading,
+  placeholder = '—',
+  error,
+}: ResolvedFieldProps) {
+  const isResolved = Boolean(value) && !loading && !error;
+  const statusText = loading ? 'Resolving...' : error ? error : value ? value : placeholder;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -35,6 +43,10 @@ export function ResolvedField({ label, value, loading, placeholder = '—' }: Re
         <span>
           {loading ? (
             <span className="text-[#777777] text-xs tracking-wider">Resolving...</span>
+          ) : error ? (
+            <span role="alert" className="text-red-400 text-xs">
+              {error}
+            </span>
           ) : value ? (
             <span className="text-[#c9a962]">{value}</span>
           ) : (

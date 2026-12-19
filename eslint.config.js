@@ -11,6 +11,7 @@ const tsPlugin = require('@typescript-eslint/eslint-plugin');
 const reactHooksPlugin = require('eslint-plugin-react-hooks');
 const reactPlugin = require('eslint-plugin-react');
 const nextPlugin = require('@next/eslint-plugin-next');
+const importPlugin = require('eslint-plugin-import');
 
 // ---------------------------------------------------------------------------
 // Module boundary helpers
@@ -103,6 +104,10 @@ export default [
         ecmaFeatures: {
           jsx: true,
         },
+        // Type-aware rules (e.g. no-floating-promises) need a TypeScript
+        // project covering every linted file; without it ESLint crashes.
+        project: './tsconfig.eslint.json',
+        tsconfigRootDir: resolve(__dirname),
       },
     },
     plugins: {
@@ -110,6 +115,7 @@ export default [
       react: reactPlugin,
       'react-hooks': reactHooksPlugin,
       '@typescript-eslint': tsPlugin,
+      import: importPlugin,
     },
     settings: {
       react: {
@@ -159,20 +165,36 @@ export default [
         { selector: 'function', format: ['camelCase', 'PascalCase'] },
         { selector: 'typeLike', format: ['PascalCase'] },
       ],
-      // Floating promises (unawaited async calls) hide errors silently.
-      // Prefix with `void` to explicitly opt out: `void somePromise()`.
-      '@typescript-eslint/no-floating-promises': 'error',
+      // no-floating-promises is a typed rule. It is enabled only for application
+      // source that has type information (see the typed-lint block below), so
+      // other files do not crash ESLint with "requires type information".
       // Empty catch blocks swallow errors with no trace.
       // At minimum log the caught error or rethrow it.
       // Prefix the catch parameter with _ to suppress when intentional:
       //   catch (_e) { /* intentionally ignored */ }
       'no-empty': ['error', { allowEmptyCatch: false }],
 
+      // ── Import ordering (#1685) ─────────────────────────────────────────────
+      // Groups: node builtins, external packages, internal aliases (@/…),
+      // then relative imports. Keeps diffs small and makes dependencies scannable.
+      'import/order': [
+        'error',
+        {
+          groups: ['builtin', 'external', 'internal', ['parent', 'sibling', 'index'], 'type'],
+          pathGroups: [
+            { pattern: '@/**', group: 'internal', position: 'before' },
+            { pattern: '@stellar-spend/**', group: 'internal', position: 'before' },
+          ],
+          pathGroupsExcludedImportTypes: ['builtin'],
+          'newlines-between': 'ignore',
+        },
+      ],
+
       // ── Function complexity & length rules (#1537) ──────────────────────────
       // These rules surface overly complex or long functions that are hard to
       // test and maintain. Set to 'warn' so the --max-warnings 50 budget is not
       // exceeded; refactor flagged functions to bring the count down over time.
-      'complexity': ['warn', 15],
+      complexity: ['warn', 15],
       'max-lines-per-function': ['warn', { max: 120, skipComments: true, IIFEs: true }],
       'max-depth': ['warn', 4],
       'max-nested-callbacks': ['warn', 3],
@@ -218,6 +240,73 @@ export default [
         'error',
         {
           patterns: BOUNDARY_PATTERNS,
+        },
+      ],
+    },
+  },
+
+  // ---------------------------------------------------------------------------
+  // UI must not import server modules (#1695)
+  //
+  // Components, hooks and contexts run in the browser bundle. Modules that touch
+  // the database, the repository layer, Node built-ins (crypto, fs, ...), or
+  // Next.js server APIs must never be imported from them. Importing one would
+  // pull server code into the client bundle, or fail at runtime. Shared logic
+  // that the UI needs belongs in a client-safe module.
+  // ---------------------------------------------------------------------------
+  {
+    files: [
+      'src/components/**/*.{ts,tsx}',
+      'src/hooks/**/*.{ts,tsx}',
+      'src/contexts/**/*.{ts,tsx}',
+    ],
+    ignores: [
+      '**/*.test.{ts,tsx}',
+      '**/*.spec.{ts,tsx}',
+      '**/*.stories.{ts,tsx}',
+      '**/__tests__/**',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            'crypto',
+            'node:crypto',
+            'fs',
+            'node:fs',
+            'path',
+            'node:path',
+            'os',
+            'node:os',
+            'child_process',
+            'node:child_process',
+            'net',
+            'node:net',
+            'pg',
+            'next/headers',
+          ].map((name) => ({
+            name,
+            message: `'${name}' is a server-only module and cannot be imported from UI code.`,
+          })),
+          patterns: [
+            ...BOUNDARY_PATTERNS,
+            {
+              group: [
+                '@/lib/db',
+                '@/lib/db/*',
+                '@/lib/repositories',
+                '@/lib/repositories/*',
+                '@/lib/middleware',
+                '@/lib/middleware/*',
+                '@/lib/security',
+                '@/lib/security/*',
+                '@/lib/api-keys/service',
+              ],
+              message:
+                'UI code cannot import server modules (db, repositories, middleware, security, api-keys service). Move the logic behind an API route and call it from the UI.',
+            },
+          ],
         },
       ],
     },
@@ -270,6 +359,34 @@ export default [
   },
 
   // ---------------------------------------------------------------------------
+  // Typed linting (#1695-adjacent lint fix)
+  //
+  // Floating promises (unawaited async calls) hide errors silently. Prefix with
+  // `void` to opt out explicitly: `void somePromise()`. This rule needs type
+  // information, which only exists for files covered by tsconfig.json. Tests,
+  // root config files and packages are excluded, so the rule is not enabled
+  // there and it cannot crash those files.
+  // ---------------------------------------------------------------------------
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [
+      'src/**/*.test.{ts,tsx}',
+      'src/**/*.spec.{ts,tsx}',
+      'src/test/**',
+      'src/**/__tests__/**',
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: './tsconfig.json',
+        tsconfigRootDir: resolve(__dirname),
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+    },
+  },
+
+  // ---------------------------------------------------------------------------
   // Ban console.log/console.debug in application source (#943).
   // console.warn/console.error remain allowed for genuine error reporting.
   // Test files are exempt since they legitimately spy on/assert console calls.
@@ -294,6 +411,30 @@ export default [
     files: ['src/lib/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+    },
+  },
+
+  // ---------------------------------------------------------------------------
+  // Type-aware rules (#1685).
+  //
+  // Rules that need type information require a TypeScript project. Only the
+  // application source covered by tsconfig.json is type-aware; tests, stories
+  // outside the project, and tooling files are linted without these rules
+  // (previously the whole run crashed on files outside the project).
+  // ---------------------------------------------------------------------------
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}', 'src/**/*.spec.{ts,tsx}', 'src/**/__tests__/**'],
+    languageOptions: {
+      parserOptions: {
+        project: './tsconfig.json',
+        tsconfigRootDir: __dirname,
+      },
+    },
+    rules: {
+      // Floating promises (unawaited async calls) hide errors silently.
+      // Prefix with `void` to explicitly opt out: `void somePromise()`.
+      '@typescript-eslint/no-floating-promises': 'error',
     },
   },
 ];

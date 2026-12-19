@@ -1,4 +1,4 @@
-import { apiRequest, ApiError } from '../api/client';
+import { apiRequest } from '../api/client';
 import { DEFAULT_TIMEOUT_MS } from './base';
 
 export interface HttpClientConfig {
@@ -15,6 +15,16 @@ export interface HttpClientConfig {
 }
 
 type CircuitState = 'closed' | 'open' | 'half-open';
+
+/** Fraction of the computed delay added as random jitter (0–20%). */
+const JITTER_FACTOR = 0.2;
+
+/**
+ * Methods that are safe to retry after a failure where the request may already have
+ * reached the server (network error or timeout). Retrying anything else could repeat
+ * a side effect such as a payout order.
+ */
+const IDEMPOTENT_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export class CircuitOpenError extends Error {
   constructor(public readonly url: string) {
@@ -34,6 +44,25 @@ export class HttpClientError extends Error {
     this.name = 'HttpClientError';
     Object.setPrototypeOf(this, new.target.prototype);
   }
+}
+
+interface ClassifiedFailure {
+  error: HttpClientError;
+  retryable: boolean;
+}
+
+/**
+ * Reads the status and details of an error thrown by `apiRequest`.
+ * `apiRequest` normalises transport failures (aborts, fetch errors) into an error with
+ * status 500 whose `details` is the original `Error`; real HTTP responses carry the
+ * parsed response body as `details` instead.
+ */
+function readApiError(error: unknown): { status?: number; details?: unknown } {
+  if (typeof error === 'object' && error !== null && 'status' in error) {
+    const { status, details } = error as { status: unknown; details?: unknown };
+    if (typeof status === 'number') return { status, details };
+  }
+  return {};
 }
 
 export class HttpClient {
@@ -84,10 +113,45 @@ export class HttpClient {
     }
   }
 
+  /** Maps a thrown error onto an HttpClientError and decides whether a retry is allowed. */
+  private classify(error: unknown, method: string): ClassifiedFailure {
+    const { status, details } = readApiError(error);
+    const isIdempotent = IDEMPOTENT_METHODS.has(method);
+
+    // No HTTP response was received: the request was aborted, timed out or the network failed.
+    if (status === undefined || details instanceof Error) {
+      const name = (details instanceof Error ? details : (error as Error)).name;
+      const message = (details instanceof Error ? details : (error as Error)).message;
+      if (name === 'AbortError') {
+        return {
+          error: new HttpClientError('Request timeout', 504),
+          retryable: isIdempotent,
+        };
+      }
+      return {
+        error: new HttpClientError(message || 'Network error', 502),
+        retryable: isIdempotent,
+      };
+    }
+
+    // A real HTTP response: 408, 429 and 5xx are transient, every other 4xx is permanent.
+    const message = (error as Error).message;
+    const retryable = status === 408 || status === 429 || status >= 500;
+    return {
+      error: new HttpClientError(message, status, details),
+      retryable,
+    };
+  }
+
+  private withJitter(delay: number): number {
+    return delay + Math.random() * JITTER_FACTOR * delay;
+  }
+
   async request<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
     const url = this.config.baseUrl ? `${this.config.baseUrl}${path}` : path;
     this.checkCircuit(url);
 
+    const method = (init.method ?? 'GET').toUpperCase();
     const mergedInit: RequestInit = {
       ...init,
       headers: { ...this.config.headers, ...(init.headers as Record<string, string>) },
@@ -95,9 +159,8 @@ export class HttpClient {
     this.config.onRequest?.(url, mergedInit);
 
     let delay = this.config.retryDelay;
-    let lastError: Error = new Error('Request failed');
 
-    for (let attempt = 0; attempt <= this.config.retries; attempt++) {
+    for (let attempt = 0; ; attempt++) {
       try {
         // Delegate fetch/JSON/error handling to the centralized typed client.
         const result = await apiRequest<T>(url, {
@@ -110,35 +173,17 @@ export class HttpClient {
       } catch (error) {
         if (error instanceof CircuitOpenError) throw error;
 
-        if (error instanceof ApiError) {
-          // Don't retry 4xx except 429
-          if (error.status >= 400 && error.status < 500 && error.status !== 429) {
-            this.recordFailure();
-            throw new HttpClientError(error.message, error.status, error.details);
-          }
-          lastError = new HttpClientError(error.message, error.status, error.details);
-        } else {
-          const err = error as { name?: string; message?: string };
-          if (err.name === 'AbortError') {
-            lastError = new HttpClientError('Request timeout', 504);
-          } else {
-            lastError = new HttpClientError(err.message || 'Network error', 502);
-          }
+        const { error: failure, retryable } = this.classify(error, method);
+
+        if (!retryable || attempt >= this.config.retries) {
+          this.recordFailure();
+          throw failure;
         }
 
-        if (attempt < this.config.retries) {
-          await new Promise((r) => setTimeout(r, delay));
-          delay *= this.config.backoffMultiplier;
-          continue;
-        }
-
-        this.recordFailure();
-        throw lastError;
+        await new Promise((resolve) => setTimeout(resolve, this.withJitter(delay)));
+        delay *= this.config.backoffMultiplier;
       }
     }
-
-    this.recordFailure();
-    throw lastError;
   }
 
   get<T = unknown>(path: string, init?: RequestInit): Promise<T> {

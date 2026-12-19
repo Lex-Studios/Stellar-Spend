@@ -2,6 +2,7 @@ import type { NextConfig } from 'next';
 import { withSentryConfig } from '@sentry/nextjs';
 import bundleAnalyzer from '@next/bundle-analyzer';
 import { env } from './src/lib/env';
+import { buildPageSecurityHeaders } from './src/lib/security/csp';
 
 const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
 
@@ -24,7 +25,10 @@ const bundleOptimization = {
   ],
 } as const;
 
-const securityHeaders = [
+// Headers shared by application pages. The Content-Security-Policy is built by
+// src/lib/security/csp.ts so pages and API routes share one source of truth.
+// Permissions-Policy keeps `camera` enabled because the QR scanner needs it.
+const pageSecurityHeaders = [
   {
     key: 'X-Frame-Options',
     value: 'DENY',
@@ -40,36 +44,6 @@ const securityHeaders = [
   {
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-  },
-  {
-    key: 'Content-Security-Policy',
-    value: [
-      "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdn.sentry.io",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src 'self' https://fonts.gstatic.com data:",
-      "img-src 'self' data: blob: https:",
-      "connect-src 'self' https: wss: https://sentry.io",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      'upgrade-insecure-requests',
-    ].join('; '),
-  },
-  {
-    key: 'Content-Security-Policy-Report-Only',
-    value: [
-      "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdn.sentry.io",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src 'self' https://fonts.gstatic.com data:",
-      "img-src 'self' data: blob: https:",
-      "connect-src 'self' https: wss: https://sentry.io",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      'report-uri /api/csp-report',
-    ].join('; '),
   },
 ] as const;
 
@@ -167,8 +141,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: '/:path*',
-        headers: [...securityHeaders],
+        // Application pages. `/api/*` is excluded: middleware sets a route-typed
+        // CSP for API responses, so each response carries exactly one policy.
+        source: '/:path((?!api(?:/|$)).*)',
+        headers: [
+          ...pageSecurityHeaders,
+          ...buildPageSecurityHeaders({ isProduction: process.env.NODE_ENV === 'production' }),
+        ],
       },
       {
         source: '/static/:path*',

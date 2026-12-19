@@ -5,6 +5,17 @@ import { useEffect, useRef } from 'react';
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+/**
+ * Whether an element is rendered and can receive focus. `offsetParent` is
+ * null for `position: fixed` elements (e.g. modal controls) even when visible,
+ * so fall back to computed style for those.
+ */
+function isRendered(node: HTMLElement): boolean {
+  if (node.offsetParent !== null) return true;
+  const style = window.getComputedStyle(node);
+  return style.display !== 'none' && style.visibility !== 'hidden';
+}
+
 export interface UseFocusTrapOptions {
   /** Element that should receive focus when the trap activates. Defaults to the first focusable element. */
   initialFocusRef?: { current: HTMLElement | null };
@@ -43,7 +54,7 @@ export function useFocusTrap(
 
     const getFocusableElements = () =>
       Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-        (node) => node.offsetParent !== null || node === document.activeElement,
+        (node) => node === document.activeElement || isRendered(node),
       );
 
     previouslyFocusedRef.current =

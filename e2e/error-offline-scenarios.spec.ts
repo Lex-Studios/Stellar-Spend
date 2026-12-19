@@ -15,7 +15,7 @@
  */
 
 import { test, expect } from '@playwright/test';
-import { injectFreighterStub, mockHorizonAccount, WALLET_ADDRESSES } from './fixtures/wallet-fixtures';
+import { injectFreighterStub, mockHorizonAccount } from './fixtures/wallet-fixtures';
 import { waitForNetworkIdle } from './helpers/wait';
 
 test.describe('Error and Offline Scenarios', () => {
@@ -34,7 +34,9 @@ test.describe('Error and Offline Scenarios', () => {
     await page.reload();
 
     // Should show offline indicator
-    const offlineIndicator = page.locator('[data-testid="offline-banner"], [data-testid="offline-indicator"], [role="status"]:has-text("offline")');
+    const offlineIndicator = page.locator(
+      '[data-testid="offline-banner"], [data-testid="offline-indicator"], [role="status"]:has-text("offline")',
+    );
     if (await offlineIndicator.isVisible({ timeout: 5000 }).catch(() => false)) {
       await expect(offlineIndicator).toBeVisible();
       await expect(offlineIndicator).toContainText(/offline|no connection|disconnected/i);
@@ -68,7 +70,9 @@ test.describe('Error and Offline Scenarios', () => {
     await context.setOffline(true);
 
     // Try to submit transaction
-    const submitButton = page.locator('[data-testid="submit-transaction"], button:has-text("Send"), button[type="submit"]');
+    const submitButton = page.locator(
+      '[data-testid="submit-transaction"], button:has-text("Send"), button[type="submit"]',
+    );
     if (await submitButton.isVisible({ timeout: 2000 }).catch(() => false)) {
       await submitButton.click();
 
@@ -88,8 +92,8 @@ test.describe('Error and Offline Scenarios', () => {
     await mockHorizonAccount(page);
 
     // Mock API to return error
-    await page.route('**/api/**', route => {
-      route.fulfill({
+    await page.route('**/api/**', async (route) => {
+      await route.fulfill({
         status: 500,
         contentType: 'application/json',
         body: JSON.stringify({ error: 'Internal Server Error' }),
@@ -106,7 +110,7 @@ test.describe('Error and Offline Scenarios', () => {
 
     // Try action that calls API
     await page.goto('http://localhost:3001/history');
-    
+
     // Should display error banner
     const errorBanner = page.locator('[data-testid="error-banner"], [role="alert"]');
     if (await errorBanner.isVisible({ timeout: 5000 }).catch(() => false)) {
@@ -120,8 +124,8 @@ test.describe('Error and Offline Scenarios', () => {
     await injectFreighterStub(page);
 
     // Mock API error
-    await page.route('**/api/**', route => {
-      route.fulfill({
+    await page.route('**/api/**', async (route) => {
+      await route.fulfill({
         status: 500,
         contentType: 'application/json',
         body: JSON.stringify({ error: 'Server Error' }),
@@ -136,7 +140,9 @@ test.describe('Error and Offline Scenarios', () => {
       await expect(errorBanner).toBeVisible();
 
       // Click dismiss button
-      const dismissButton = page.locator('[data-testid="dismiss-error"], [aria-label="Dismiss"], button:has-text("×")');
+      const dismissButton = page.locator(
+        '[data-testid="dismiss-error"], [aria-label="Dismiss"], button:has-text("×")',
+      );
       if (await dismissButton.isVisible({ timeout: 2000 }).catch(() => false)) {
         await dismissButton.click();
 
@@ -151,16 +157,16 @@ test.describe('Error and Offline Scenarios', () => {
 
     // Mock transient error
     let callCount = 0;
-    await page.route('**/api/**', route => {
+    await page.route('**/api/**', async (route) => {
       callCount++;
       if (callCount === 1) {
-        route.fulfill({
+        await route.fulfill({
           status: 500,
           contentType: 'application/json',
           body: JSON.stringify({ error: 'Temporary Error' }),
         });
       } else {
-        route.continue();
+        await route.continue();
       }
     });
 
@@ -178,7 +184,7 @@ test.describe('Error and Offline Scenarios', () => {
       const isVisible = await errorBanner.isVisible().catch(() => false);
       if (isVisible) {
         // Some banners might fade but still be in DOM
-        const opacity = await errorBanner.evaluate(el => window.getComputedStyle(el).opacity);
+        const opacity = await errorBanner.evaluate((el) => window.getComputedStyle(el).opacity);
         expect(parseFloat(opacity)).toBeLessThanOrEqual(0.1);
       }
     }
@@ -188,9 +194,9 @@ test.describe('Error and Offline Scenarios', () => {
     await injectFreighterStub(page);
 
     // Mock slow/timeout Horizon response
-    await page.route('**/horizon/**', async route => {
-      await new Promise(resolve => setTimeout(resolve, 30000)); // 30s delay
-      route.abort('timedout');
+    await page.route('**/horizon/**', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 30000)); // 30s delay
+      await route.abort('timedout');
     });
 
     await page.click('[data-testid="connect-wallet-button"]');
@@ -212,25 +218,27 @@ test.describe('Error and Offline Scenarios', () => {
     await mockHorizonAccount(page);
 
     let attemptCount = 0;
-    await page.route('**/api/**', route => {
+    await page.route('**/api/**', async (route) => {
       attemptCount++;
       if (attemptCount < 2) {
         // Fail first attempt
-        route.fulfill({
+        await route.fulfill({
           status: 503,
           contentType: 'application/json',
           body: JSON.stringify({ error: 'Service Unavailable' }),
         });
       } else {
         // Succeed on retry
-        route.continue();
+        await route.continue();
       }
     });
 
     await page.goto('http://localhost:3001/history');
 
     // Look for retry button or automatic retry
-    const retryButton = page.locator('[data-testid="retry-button"], button:has-text("Retry"), button:has-text("Try Again")');
+    const retryButton = page.locator(
+      '[data-testid="retry-button"], button:has-text("Retry"), button:has-text("Try Again")',
+    );
     if (await retryButton.isVisible({ timeout: 5000 }).catch(() => false)) {
       await retryButton.click();
       await waitForNetworkIdle(page);
@@ -260,7 +268,9 @@ test.describe('Error and Offline Scenarios', () => {
     await page.click('[data-testid="wallet-option-freighter"]');
 
     // Should show wallet error
-    const errorMessage = page.locator('[data-testid="wallet-error"], [data-testid="error-banner"], [role="alert"]');
+    const errorMessage = page.locator(
+      '[data-testid="wallet-error"], [data-testid="error-banner"], [role="alert"]',
+    );
     if (await errorMessage.isVisible({ timeout: 5000 }).catch(() => false)) {
       await expect(errorMessage).toContainText(/wallet|connection|failed/i);
     }
@@ -275,15 +285,17 @@ test.describe('Error and Offline Scenarios', () => {
     await mockHorizonAccount(page);
 
     // Mock slow API response
-    await page.route('**/api/**', async route => {
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      route.continue();
+    await page.route('**/api/**', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await route.continue();
     });
 
     await page.goto('http://localhost:3001/history');
 
     // Should show loading indicator
-    const loadingIndicator = page.locator('[data-testid="loading"], [data-testid="spinner"], [role="status"]:has-text("Loading")');
+    const loadingIndicator = page.locator(
+      '[data-testid="loading"], [data-testid="spinner"], [role="status"]:has-text("Loading")',
+    );
     if (await loadingIndicator.isVisible({ timeout: 1000 }).catch(() => false)) {
       await expect(loadingIndicator).toBeVisible();
     }
@@ -292,7 +304,9 @@ test.describe('Error and Offline Scenarios', () => {
     await waitForNetworkIdle(page);
 
     // Loading should be gone
-    const loadingStillVisible = await loadingIndicator.isVisible({ timeout: 1000 }).catch(() => false);
+    const loadingStillVisible = await loadingIndicator
+      .isVisible({ timeout: 1000 })
+      .catch(() => false);
     expect(loadingStillVisible).toBeFalsy();
   });
 
@@ -300,8 +314,8 @@ test.describe('Error and Offline Scenarios', () => {
     await injectFreighterStub(page);
 
     // Mock rate limit response
-    await page.route('**/api/**', route => {
-      route.fulfill({
+    await page.route('**/api/**', async (route) => {
+      await route.fulfill({
         status: 429,
         contentType: 'application/json',
         headers: {
@@ -329,7 +343,9 @@ test.describe('Error and Offline Scenarios', () => {
     await page.reload();
 
     // Verify offline state
-    const offlineIndicator = page.locator('[data-testid="offline-banner"], [role="status"]:has-text("offline")');
+    const offlineIndicator = page.locator(
+      '[data-testid="offline-banner"], [role="status"]:has-text("offline")',
+    );
     if (await offlineIndicator.isVisible({ timeout: 5000 }).catch(() => false)) {
       await expect(offlineIndicator).toBeVisible();
     }
@@ -342,7 +358,9 @@ test.describe('Error and Offline Scenarios', () => {
     await waitForNetworkIdle(page);
 
     // Offline indicator should disappear
-    const offlineStillVisible = await offlineIndicator.isVisible({ timeout: 3000 }).catch(() => false);
+    const offlineStillVisible = await offlineIndicator
+      .isVisible({ timeout: 3000 })
+      .catch(() => false);
     expect(offlineStillVisible).toBeFalsy();
 
     // Should show online content
@@ -360,15 +378,18 @@ test.describe('Error and Offline Scenarios', () => {
 
     // Seed some transaction data
     await page.evaluate(() => {
-      localStorage.setItem('stellar_spend_transactions', JSON.stringify([
-        {
-          id: 'cached_tx_001',
-          timestamp: Date.now(),
-          amount: '100',
-          currency: 'NGN',
-          status: 'completed',
-        },
-      ]));
+      localStorage.setItem(
+        'stellar_spend_transactions',
+        JSON.stringify([
+          {
+            id: 'cached_tx_001',
+            timestamp: Date.now(),
+            amount: '100',
+            currency: 'NGN',
+            status: 'completed',
+          },
+        ]),
+      );
     });
 
     // Go offline
@@ -407,7 +428,9 @@ test.describe('Error and Offline Scenarios', () => {
     }
 
     // Should show offline message
-    const offlineMessage = page.locator('[data-testid="offline-warning"], [role="alert"]:has-text("offline")');
+    const offlineMessage = page.locator(
+      '[data-testid="offline-warning"], [role="alert"]:has-text("offline")',
+    );
     if (await offlineMessage.isVisible({ timeout: 2000 }).catch(() => false)) {
       await expect(offlineMessage).toContainText(/offline|no connection/i);
     }
@@ -419,12 +442,12 @@ test.describe('Error and Offline Scenarios', () => {
     await injectFreighterStub(page);
 
     // Mock multiple API failures
-    await page.route('**/api/transactions**', route => {
-      route.fulfill({ status: 500, body: 'Error 1' });
+    await page.route('**/api/transactions**', async (route) => {
+      await route.fulfill({ status: 500, body: 'Error 1' });
     });
 
-    await page.route('**/api/balance**', route => {
-      route.fulfill({ status: 503, body: 'Error 2' });
+    await page.route('**/api/balance**', async (route) => {
+      await route.fulfill({ status: 503, body: 'Error 2' });
     });
 
     await page.goto('http://localhost:3001/history');
@@ -449,8 +472,8 @@ test.describe('Error and Offline Scenarios', () => {
     ];
 
     for (const scenario of errorScenarios) {
-      await page.route('**/api/**', route => {
-        route.fulfill({
+      await page.route('**/api/**', async (route) => {
+        await route.fulfill({
           status: scenario.status,
           contentType: 'application/json',
           body: JSON.stringify({ error: scenario.message }),
@@ -468,7 +491,7 @@ test.describe('Error and Offline Scenarios', () => {
         expect(errorText!.length).toBeGreaterThan(10);
       }
 
-      await page.route('**/api/**', route => route.abort());
+      await page.route('**/api/**', (route) => route.abort());
     }
   });
 
@@ -485,7 +508,7 @@ test.describe('Error and Offline Scenarios', () => {
     await context.setOffline(false);
 
     // 2. API error
-    await page.route('**/api/**', route => route.fulfill({ status: 500 }));
+    await page.route('**/api/**', (route) => route.fulfill({ status: 500 }));
     await page.goto('http://localhost:3001/history');
     await page.waitForTimeout(1000);
 
@@ -496,7 +519,7 @@ test.describe('Error and Offline Scenarios', () => {
     }
 
     // 4. Retry action
-    await page.route('**/api/**', route => route.continue());
+    await page.route('**/api/**', (route) => route.continue());
     const retryButton = page.locator('[data-testid="retry-button"], button:has-text("Retry")');
     if (await retryButton.isVisible({ timeout: 2000 }).catch(() => false)) {
       await retryButton.click();

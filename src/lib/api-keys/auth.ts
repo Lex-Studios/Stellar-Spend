@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ErrorHandler } from '@/lib/error-handler';
-import { authenticateApiKey, checkApiKeyRateLimit, recordApiKeyUsage } from '@/lib/api-keys';
-import type { ApiKeyRecord } from '@/lib/api-keys/types';
+// Import from the defining module. The barrel re-exports this file, so importing it
+// back would create a cycle.
+import { authenticateApiKey, checkApiKeyRateLimit, recordApiKeyUsage } from './service';
+import type { ApiKeyRecord } from './types';
 import { getClientIp } from '@/lib/offramp';
 import { enforceScope } from '@/lib/middleware';
 import { extractApiKeyFromRequest } from '@/lib/auth/authorize';

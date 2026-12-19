@@ -26,7 +26,11 @@ describe('standard API error envelope (#1615)', () => {
     );
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({
-      error: { code: ERROR_CODES.INVALID_INPUT, message: 'Invalid amount', details: { field: 'amount' } },
+      error: {
+        code: ERROR_CODES.INVALID_INPUT,
+        message: 'Invalid amount',
+        details: { field: 'amount' },
+      },
       timestamp: expect.any(String),
       requestId: 'req-1615',
     });

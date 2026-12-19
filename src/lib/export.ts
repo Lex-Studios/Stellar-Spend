@@ -354,36 +354,3 @@ export async function exportXLSX(
 // ---------------------------------------------------------------------------
 
 export type ExportFormat = 'csv' | 'json' | 'xlsx' | 'pdf';
-
-/**
- * Runs an export for the given format, routing large CSV/JSON datasets through
- * the chunked async path. Errors are normalised to `Error` instances so callers
- * (e.g. ExportControls) can surface a consistent message.
- */
-export async function runExport(
-  format: ExportFormat,
-  txs: Transaction[],
-  filename?: string,
-): Promise<void> {
-  try {
-    switch (format) {
-      case 'csv':
-        await exportCSVAsync(txs, filename ?? 'transactions.csv');
-        break;
-      case 'json':
-        await exportJSONAsync(txs, filename ?? 'transactions.json');
-        break;
-      case 'xlsx':
-        await exportXLSX(txs, filename ?? 'transactions.xlsx');
-        break;
-      case 'pdf':
-        exportPDF(txs, filename ?? 'transactions');
-        break;
-      default:
-        throw new Error(`Unsupported export format: ${String(format)}`);
-    }
-  } catch (error) {
-    if (error instanceof Error) throw error;
-    throw new Error('Export failed');
-  }
-}

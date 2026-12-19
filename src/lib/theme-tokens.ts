@@ -15,43 +15,6 @@ export type ThemeTokens = Record<string, string>;
 export const WCAG_AA_NORMAL_TEXT = 4.5;
 export const WCAG_AA_LARGE_TEXT = 3;
 
-const DARK_TOKENS: ThemeTokens = {
-  bg: '#0a0a0a',
-  panel: '#131313',
-  'panel-elevated': '#1a1a1a',
-  'panel-overlay': '#1f1f1f',
-  line: '#2a2a2a',
-  'line-strong': '#3a3a3a',
-  muted: '#9a9a9a',
-  text: '#ffffff',
-  'text-subtle': '#d0d0d0',
-  accent: '#d4b06a',
-  'accent-hover': '#e0c07f',
-  success: '#4ade80',
-  warning: '#fbbf24',
-  error: '#f87171',
-  info: '#60a5fa',
-};
-
-const LIGHT_TOKENS: ThemeTokens = {
-  bg: '#f5f5f5',
-  panel: '#ffffff',
-  'panel-elevated': '#fafafa',
-  'panel-overlay': '#ffffff',
-  line: '#e0e0e0',
-  'line-strong': '#cccccc',
-  muted: '#5f5f5f',
-  text: '#0a0a0a',
-  'text-subtle': '#333333',
-  // Fixed in #1041 — see globals.css
-  accent: '#8a6b15',
-  'accent-hover': '#7d6013',
-  success: '#0e7a38',
-  warning: '#b45309',
-  error: '#c81e1e',
-  info: '#1d4ed8',
-};
-
 /**
  * Chrome palette used by the app shell (offline banner, install prompt,
  * update prompt). Lives here so those components never hard-code hex values.
@@ -66,24 +29,6 @@ export const CHROME_TOKENS = {
   textDim: '#a3a3a3',
   textFaint: '#8a8a8a',
 } as const;
-
-const HIGH_CONTRAST_TOKENS: ThemeTokens = {
-  bg: '#000000',
-  panel: '#000000',
-  'panel-elevated': '#0a0a0a',
-  'panel-overlay': '#0a0a0a',
-  line: '#ffffff',
-  'line-strong': '#ffffff',
-  muted: '#ffff00',
-  text: '#ffffff',
-  'text-subtle': '#ffffff',
-  accent: '#ffff00',
-  'accent-hover': '#ffffff',
-  success: '#00ff00',
-  warning: '#ffff00',
-  error: '#ff6060',
-  info: '#00ffff',
-};
 
 // ---------------------------------------------------------------------------
 // Contrast utilities
@@ -127,49 +72,6 @@ export function contrastRatio(foreground: string, background: string): number {
   const darker = Math.min(l1, l2);
   return (lighter + 0.05) / (darker + 0.05);
 }
-
-/** True when the pair meets WCAG AA for normal text (>= 4.5:1). */
-export function meetsWcagAa(foreground: string, background: string): boolean {
-  return contrastRatio(foreground, background) >= WCAG_AA_NORMAL_TEXT;
-}
-
-/** True when the pair meets WCAG AA for large text / UI components (>= 3:1). */
-export function meetsWcagAaLarge(foreground: string, background: string): boolean {
-  return contrastRatio(foreground, background) >= WCAG_AA_LARGE_TEXT;
-}
-
-/** Resolve the token map for a given theme name. */
-export function getThemeTokens(theme: 'dark' | 'light' | 'high-contrast'): ThemeTokens {
-  switch (theme) {
-    case 'dark':
-      return DARK_TOKENS;
-    case 'light':
-      return LIGHT_TOKENS;
-    case 'high-contrast':
-      return HIGH_CONTRAST_TOKENS;
-  }
-}
-
-/**
- * Foreground/background token pairs that must meet WCAG AA normal-text contrast.
- * Used by contrast regression tests to guard every theme.
- */
-export const CONTRAST_PAIRS: ReadonlyArray<readonly [string, string]> = [
-  ['text', 'bg'],
-  ['text', 'panel'],
-  ['text', 'panel-elevated'],
-  ['text', 'panel-overlay'],
-  ['text-subtle', 'bg'],
-  ['text-subtle', 'panel'],
-  ['muted', 'bg'],
-  ['muted', 'panel'],
-  ['accent', 'bg'],
-  ['accent', 'panel'],
-  ['success', 'bg'],
-  ['warning', 'bg'],
-  ['error', 'bg'],
-  ['info', 'bg'],
-];
 
 // ---------------------------------------------------------------------------
 // Status variants

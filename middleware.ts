@@ -23,7 +23,7 @@ const runTransforms = composeTransforms(
   (response, request) => attachGeoHeaders(response, request),
   (response, request) => addCompressionHeaders(response, new URL(request.url).pathname),
   (response, request) => addRateLimitHeaders(response, request),
-  (response) => addSecurityHeaders(response),
+  (response, request) => addSecurityHeaders(response, new URL(request.url).pathname),
 );
 
 export async function middleware(request: NextRequest): Promise<NextResponse> {

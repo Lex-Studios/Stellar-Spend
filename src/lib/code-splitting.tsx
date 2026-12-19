@@ -47,17 +47,3 @@ export const featureChunks = {
   walletModal: () => import('@/components/WalletModal').then((m) => m.WalletModal),
   insurance: () => import('@/components/InsuranceOption').then((m) => m.InsuranceOption),
 } as const;
-
-/**
- * Preload the wallet modal chunk in the background.
- */
-export function preloadWalletModal(): void {
-  preloadModule(featureChunks.walletModal);
-}
-
-/**
- * Preload the insurance option chunk in the background.
- */
-export function preloadInsurance(): void {
-  preloadModule(featureChunks.insurance);
-}

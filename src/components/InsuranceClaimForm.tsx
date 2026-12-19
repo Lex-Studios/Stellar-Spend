@@ -37,10 +37,6 @@ export function InsuranceClaimForm({
     values,
     error,
     loading,
-    isCheckingEligibility: hookIsCheckingEligibility,
-    isEligible: hookIsEligible,
-    selectedFile: hookSelectedFile,
-    filePreview: hookFilePreview,
     setFieldValue,
     setSubmitError,
     handleSubmit: submitForm,
@@ -73,11 +69,7 @@ export function InsuranceClaimForm({
     },
   });
 
-  const {
-    setFileError: setHookFileError,
-    handleFileSelect: hookHandleFileSelect,
-    handleSubmit: hookHandleSubmit,
-  } = useInsuranceClaimForm({
+  useInsuranceClaimForm({
     transactionId,
     insuranceId,
     onSuccess,
@@ -93,7 +85,7 @@ export function InsuranceClaimForm({
       setIsEligible(true);
       setIsCheckingEligibility(false);
     };
-    check();
+    void check();
   }, [insuranceId]);
 
   useEffect(() => {
