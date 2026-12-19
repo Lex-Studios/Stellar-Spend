@@ -54,6 +54,9 @@ jobs:
       - name: Run linting
         run: npm run lint
 
+      - name: Check circular dependencies
+        run: npm run deps:check
+
       - name: Check dependency licenses
         run: npm run license:check
 

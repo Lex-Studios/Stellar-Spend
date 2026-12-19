@@ -34,12 +34,12 @@ export class FeatureFlagStore {
 
   setOverrides(overrides: Partial<FeatureFlags>): void {
     this.overrides = overrides;
-    this.invalidate();
+    void this.invalidate();
   }
 
   clearOverrides(): void {
     this.overrides = {};
-    this.invalidate();
+    void this.invalidate();
   }
 
   async invalidate(): Promise<void> {

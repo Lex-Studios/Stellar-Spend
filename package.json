@@ -35,6 +35,7 @@
     "test-storybook": "test-storybook",
     "dead-code": "knip",
     "dead-code:ci": "knip --reporter compact",
+    "deps:check": "node scripts/check-circular-deps.js",
     "storybook:check-orphans": "node scripts/check-orphaned-stories.js",
     "storybook:fix-orphans": "node scripts/check-orphaned-stories.js --fix",
     "license:check": "node scripts/check-licenses.js",

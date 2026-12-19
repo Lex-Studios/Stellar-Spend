@@ -20,12 +20,12 @@ export function KYCLimitManager({ userId }: KYCLimitManagerProps) {
   const [showLimitRequest, setShowLimitRequest] = useState(false);
 
   const handleSubmitKYC = (data: { documentType: string; documentId: string }) => {
-    submitKYC(data.documentType, data.documentId);
+    void submitKYC(data.documentType, data.documentId);
     setShowKYCForm(false);
   };
 
   const handleRequestLimitIncrease = (tier: Parameters<typeof requestLimitIncrease>[0]) => {
-    requestLimitIncrease(tier);
+    void requestLimitIncrease(tier);
     setShowLimitRequest(false);
   };
 

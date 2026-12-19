@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
+import { buildContentSecurityPolicy, classifyRoute } from './csp';
 
 /**
- * Security headers configuration
+ * Security headers that do not vary by route type.
+ * The Content-Security-Policy is route-specific and is built by `csp.ts`.
  */
 export const SECURITY_HEADERS = {
   // Prevent clickjacking attacks
@@ -47,40 +49,32 @@ export const SECURITY_HEADERS = {
     'vr=()',
     'xr-spatial-tracking=()',
   ].join(', '),
-
-  // Content Security Policy
-  'Content-Security-Policy': [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdn.segment.com",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data: https:",
-    "connect-src 'self' https:",
-    "frame-ancestors 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-  ].join('; '),
 } as const;
 
+/** Whether this build is production. Gates the dev-only `'unsafe-eval'` allowance. */
+function isProductionBuild(): boolean {
+  return process.env.NODE_ENV === 'production';
+}
+
 /**
- * Add security headers to response
+ * Add security headers to a response.
+ *
+ * `pathname` selects the CSP for the route type (see `classifyRoute`). When it
+ * is omitted the response is treated as an API response, the strictest policy.
  */
-export function addSecurityHeaders(response: NextResponse): NextResponse {
+export function addSecurityHeaders(
+  response: NextResponse,
+  pathname: string = '/api',
+  isProduction: boolean = isProductionBuild(),
+): NextResponse {
   Object.entries(SECURITY_HEADERS).forEach(([key, value]) => {
     response.headers.set(key, value);
   });
 
-  // Additional headers
-  response.headers.set('X-Content-Type-Options', 'nosniff');
-  response.headers.set('X-Frame-Options', 'DENY');
-  response.headers.set('X-XSS-Protection', '1; mode=block');
+  response.headers.set(
+    'Content-Security-Policy',
+    buildContentSecurityPolicy(classifyRoute(pathname), { isProduction }),
+  );
 
   return response;
-}
-
-/**
- * Middleware to apply security headers to all responses
- */
-function securityHeadersMiddleware(response: NextResponse): NextResponse {
-  return addSecurityHeaders(response);
 }
