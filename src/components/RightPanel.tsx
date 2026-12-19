@@ -6,7 +6,8 @@ import { QuoteDisplaySkeleton } from './skeletons';
 import { useFxRate } from '@/hooks/useFxRate';
 import { CollapsibleSection } from './CollapsibleSection';
 import { useTranslations } from '@/lib/i18n';
-import { type RightPanelProps, formatFiat, formatNetworkFee } from './right-panel/types';
+import { type RightPanelProps, formatNetworkFee } from './right-panel/types';
+import { formatFiatAmount } from '@/lib/format';
 import { HeroPanel } from './right-panel/HeroPanel';
 import { BreakdownRow } from './right-panel/BreakdownRow';
 import { FEE_CONSTANTS } from '@stellar-spend/shared';
@@ -52,7 +53,7 @@ function RightPanel(props: RightPanelProps) {
   const payoutTotal = useMemo(
     () =>
       isConnected && (liveDestination || quote) && amountValue > 0
-        ? formatFiat(liveDestination ?? quote!.destinationAmount, currency || quote!.currency)
+        ? formatFiatAmount(liveDestination ?? quote!.destinationAmount, currency || quote!.currency)
         : isLoadingQuote
           ? LOADING_PLACEHOLDER
           : t('rightPanel.payoutEmpty', { currency: currency.toUpperCase() }),

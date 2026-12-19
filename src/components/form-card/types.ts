@@ -2,7 +2,6 @@ import type { BankMode } from '@/components/BankAccountInput';
 import type { InsuranceQuote } from '@/components/InsuranceOption';
 import type { ProviderQuote } from '@/components/QuoteComparison';
 import type { QuoteResult as QuoteFetcherResult } from '@/lib/offramp';
-import { formatFiatAmount } from '@/lib/format';
 
 export type FeeMethod = 'USDC' | 'XLM';
 
@@ -53,10 +52,6 @@ export interface FormCardProps {
 }
 
 export { CURRENCY_SYMBOLS, getCurrencySymbol } from '@/lib/format';
-
-export function formatPayout(amount: string, currency: string): string {
-  return formatFiatAmount(amount, currency);
-}
 
 function buildProviderQuotes(quote: QuoteResult, currency: string): ProviderQuote[] {
   const base = parseFloat(quote.destinationAmount);

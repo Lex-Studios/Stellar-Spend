@@ -5,7 +5,8 @@ import { SelectField } from '../SelectField';
 import { ResolvedField } from '../ResolvedField';
 import { PayoutBox } from '../PayoutBox';
 import { FeeMethodSelector } from '../FeeMethodSelector';
-import { formatPayout, getCurrencySymbol, buildProviderQuotes } from '../types';
+import { getCurrencySymbol, buildProviderQuotes } from '../types';
+import { formatFiatAmount } from '@/lib/format';
 
 describe('FormCard Subcomponents', () => {
   describe('InputField', () => {
@@ -109,7 +110,7 @@ describe('FormCard Subcomponents', () => {
 
   describe('helpers', () => {
     it('formats payouts correctly', () => {
-      expect(formatPayout('1000', 'NGN')).toContain('1,000');
+      expect(formatFiatAmount('1000', 'NGN')).toContain('1,000');
       expect(getCurrencySymbol('USD')).toBe('$');
     });
 

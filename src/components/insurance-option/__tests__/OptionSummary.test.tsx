@@ -2,13 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { PremiumBreakdown } from '../PremiumBreakdown';
 import { render, screen } from '@testing-library/react';
 import { I18nProvider } from '@/lib/i18n';
-import {
-  calculateQuote,
-  getRiskBand,
-  formatAmount,
-  formatCountdown,
-  type InsuranceQuote,
-} from '../types';
+import { calculateQuote, getRiskBand, formatCountdown, type InsuranceQuote } from '../types';
 
 describe('OptionSummary (PremiumBreakdown Pricing Logic) — Issue #1100', () => {
   describe('Pricing Summary Calculation', () => {

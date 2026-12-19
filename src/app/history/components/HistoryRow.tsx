@@ -6,7 +6,8 @@ import { CopyButton } from '@/components/CopyButton';
 import { StatusBadge } from '@/components/StatusBadge';
 import { cn } from '@/lib/cn';
 import { getCurrencyFlag } from '@/lib/currency-flags';
-import { formatDate, getCurrencySymbol, truncateTxHash } from '../format';
+import { getCurrencySymbol, truncateTxHash } from '../format';
+import { formatShortDateTime } from '@/lib/format';
 import { NoteCell } from './NoteCell';
 import { InsuranceCell } from './InsuranceCell';
 
@@ -40,7 +41,7 @@ export const HistoryRow = memo(function HistoryRow({
       onKeyDown={onRowKeyDown}
       data-testid="transaction-entry"
       data-row-index={index}
-      aria-label={`Transaction on ${formatDate(tx.timestamp)}, ${tx.amount} USDC, ${getCurrencySymbol(tx.currency)} ${tx.currency}, status ${tx.status}`}
+      aria-label={`Transaction on ${formatShortDateTime(tx.timestamp)}, ${tx.amount} USDC, ${getCurrencySymbol(tx.currency)} ${tx.currency}, status ${tx.status}`}
       className={cn(
         'h-[52px] border-b border-[#222222] transition-colors duration-100 focus:outline-none',
         index % 2 === 0 ? 'bg-[#111111]' : 'bg-[#0f0f0f]',
@@ -49,7 +50,7 @@ export const HistoryRow = memo(function HistoryRow({
       )}
     >
       <td className="px-5 py-3 text-xs text-[#aaaaaa] whitespace-nowrap">
-        {formatDate(tx.timestamp)}
+        {formatShortDateTime(tx.timestamp)}
       </td>
       <td className="px-5 py-3 text-xs text-[#777777] font-mono whitespace-nowrap">
         {tx.stellarTxHash ? (

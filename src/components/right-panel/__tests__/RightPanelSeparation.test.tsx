@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { HeroPanel } from '../HeroPanel';
 import { BreakdownRow } from '../BreakdownRow';
-import { formatFiat, formatRate, formatNetworkFee, getCurrencySymbol } from '../types';
+import { formatRate, formatNetworkFee, getCurrencySymbol } from '../types';
+import { formatFiatAmount } from '@/lib/format';
 
 describe('RightPanel Container/Presentational Separation', () => {
   describe('Presentational Component - HeroPanel', () => {
@@ -344,9 +345,9 @@ describe('RightPanel Container/Presentational Separation', () => {
   });
 
   describe('Helper Functions as Pure Utilities', () => {
-    it('formatFiat is a pure function without side effects', () => {
-      const result1 = formatFiat(5000, 'NGN');
-      const result2 = formatFiat(5000, 'NGN');
+    it('formatFiatAmount is a pure function without side effects', () => {
+      const result1 = formatFiatAmount(5000, 'NGN');
+      const result2 = formatFiatAmount(5000, 'NGN');
 
       expect(result1).toBe(result2);
     });

@@ -3,7 +3,8 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { I18nProvider } from '@/lib/i18n';
 import { TermsModal } from '../TermsModal';
 import { PremiumBreakdown } from '../PremiumBreakdown';
-import { calculateQuote, getRiskBand, formatAmount, formatCountdown } from '../types';
+import { calculateQuote, getRiskBand, formatCountdown } from '../types';
+import { formatUsdcAmount } from '@/lib/format';
 
 describe('InsuranceOption Subcomponents', () => {
   describe('TermsModal', () => {
@@ -56,7 +57,7 @@ describe('InsuranceOption Subcomponents', () => {
     });
 
     it('formats amount and countdown', () => {
-      expect(formatAmount(100.5)).toBe('100.50');
+      expect(formatUsdcAmount(100.5)).toBe('100.50');
       expect(formatCountdown(65000)).toBe('1:05');
     });
   });
