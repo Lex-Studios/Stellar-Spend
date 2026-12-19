@@ -98,3 +98,7 @@ task*.md
 
 # Husky generated hook wrappers
 .husky/_
+
+# Mutation testing output (Stryker)
+mutation-report/
+.stryker-tmp/
