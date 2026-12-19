@@ -57,6 +57,22 @@ export function resetApiClient(): void {
   clientDefaults = {};
 }
 
+/**
+ * Pull a human-readable message out of an untrusted error response body.
+ * Accepts `{ error: "msg" }`, `{ error: { message: "msg" } }`, or a bare string.
+ */
+function extractErrorMessage(body: unknown): string | null {
+  if (typeof body === 'string') return body || null;
+  if (typeof body !== 'object' || body === null || !('error' in body)) return null;
+  const err: unknown = body.error;
+  if (typeof err === 'string') return err || null;
+  if (typeof err === 'object' && err !== null && 'message' in err) {
+    const message: unknown = err.message;
+    if (typeof message === 'string' && message) return message;
+  }
+  return null;
+}
+
 /** Resolve a possibly-relative URL against the configured base URL. */
 function resolveUrl(url: string): string {
   const baseUrl = clientDefaults.baseUrl;
@@ -66,7 +82,6 @@ function resolveUrl(url: string): string {
   const trimmedPath = url.startsWith('/') ? url : `/${url}`;
   return `${trimmedBase}${trimmedPath}`;
 }
-=======
 
 /**
  * Normalize API errors into a consistent shape
@@ -170,10 +185,7 @@ export async function apiRequest<T = unknown>(
 
     if (!response.ok) {
       const errorMessage =
-        (responseBody as any)?.error?.message ||
-        (responseBody as any)?.error ||
-        (typeof responseBody === 'string' ? responseBody : null) ||
-        `Request failed with status ${response.status}`;
+        extractErrorMessage(responseBody) ?? `Request failed with status ${response.status}`;
 
       throw new ApiErrorClass(errorMessage, response.status, responseBody);
     }

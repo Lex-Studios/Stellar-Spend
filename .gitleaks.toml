@@ -40,6 +40,16 @@ paths = [
   '''^package-lock\.json$''',
   # Rust build output under contracts/ is generated, never committed secrets.
   '''^contracts/target/''',
+  # Exact-file reviewed false positives: docs examples and test placeholders
+  # such as "abc123", "sk_live_abc123", "test-api-key-12345", "pk_test_abc123"
+  # and a zeroed "seed000..." Stellar key. Each is a documentation or test
+  # placeholder, not a live credential. Keep these exact-file, never directory.
+  '''^docs/api\.md$''',
+  '''^docs/api-reference-v1\.md$''',
+  '''^docs/rate-limiting\.md$''',
+  '''^e2e/payment-flow\.spec\.ts$''',
+  '''^src/lib/offramp/adapters/__tests__/paycrest-adapter-http\.test\.ts$''',
+  '''^src/lib/onramp/adapters/moonpay-adapter\.test\.ts$''',
 ]
 regexes = [
   # Placeholder markers (your_, REPLACE_, CHANGE_, INSERT_, ENTER_, FILL_).
