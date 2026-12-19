@@ -1,8 +1,5 @@
-I need to see the current `StatusBadge` component to know all variants and props. Since I only have the stories file, I'll update based on the existing stories while ensuring coverage of all statuses and props. Let me provide the complete updated file.
-
-```tsx
-import type { Meta, StoryObj } from '@storybook/react';
 import { StatusBadge } from './StatusBadge';
+import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof StatusBadge> = {
   title: 'Design System/StatusBadge',
@@ -11,14 +8,7 @@ const meta: Meta<typeof StatusBadge> = {
   argTypes: {
     status: {
       control: 'select',
-      options: [
-        'pending',
-        'processing',
-        'success',
-        'failed',
-        'reversed',
-        'completed',
-      ],
+      options: ['pending', 'processing', 'success', 'failed', 'reversed', 'completed'],
     },
     showIcon: {
       control: 'boolean',

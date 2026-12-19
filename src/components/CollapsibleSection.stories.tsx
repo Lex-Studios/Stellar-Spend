@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/react';
 import { CollapsibleSection } from './CollapsibleSection';
+import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof CollapsibleSection> = {
   title: 'Design System/CollapsibleSection',
@@ -98,4 +98,3 @@ export const LongTitle: Story = {
     children: <p className="text-sm text-[#aaaaaa]">Hidden content goes here.</p>,
   },
 };
-</｜｜DSML｜｜ parameter>
