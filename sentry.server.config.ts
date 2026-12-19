@@ -1,7 +1,7 @@
 /**
  * Sentry server-side (Node.js) configuration.
  *
- * Extends the shared base from `src/lib/sentryShared` with server-only
+ * Extends the shared base from `src/lib/sentry-shared.ts` with server-only
  * integrations: OpenTelemetry trace correlation and CPU profiling.
  *
  * Loaded automatically by `@sentry/nextjs` for the Node.js runtime.
