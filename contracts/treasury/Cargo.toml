@@ -29,3 +29,6 @@ path = "tests/unauthorized.rs"
 [[test]]
 name = "upgrade"
 path = "tests/upgrade.rs"
+
+[lints]
+workspace = true

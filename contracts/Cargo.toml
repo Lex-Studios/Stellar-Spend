@@ -11,6 +11,13 @@ stellar-spend-shared = { path = "shared", version = "1.0.0" }
 soroban-sdk = "22"
 proptest = "1.5"
 
+# Workspace-wide lint policy (issue #1702). Every member opts in with
+# `[lints] workspace = true`. CI runs `cargo clippy --workspace -- -D warnings`,
+# so warnings fail the build. Justified exceptions go inline as
+# `#[allow(clippy::...)]` with a comment explaining why.
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
 # Cargo only honours [profile.*] at the workspace root — per-member copies are
 # silently ignored (and warned about).
 [profile.release]

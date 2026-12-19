@@ -31,9 +31,7 @@
 //! | `schema_version`       | none (read-only)   | —                                 |
 
 use multisig_authority::test_utils::MultisigTest;
-use soroban_sdk::{
-    testutils::Address as _, Address, BytesN,
-};
+use soroban_sdk::{testutils::Address as _, Address, BytesN};
 use stellar_spend_shared::errors::ContractError;
 
 fn hash(env: &soroban_sdk::Env) -> BytesN<32> {

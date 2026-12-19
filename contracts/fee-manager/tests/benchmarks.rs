@@ -60,7 +60,9 @@ fn assert_no_regression(fn_name: &str, baseline: u64, actual: u64) {
          If this is intentional, update BASELINE_{upper} in benchmarks.rs after\n\
          running: cargo test -p fee-manager --test benchmarks -- --nocapture print_baselines\n",
         REGRESSION_BAND * 100.0,
-        upper = fn_name.to_uppercase().replace([' ', '(', ')', ',', '-'], "_"),
+        upper = fn_name
+            .to_uppercase()
+            .replace([' ', '(', ')', ',', '-'], "_"),
     );
 }
 
@@ -80,7 +82,7 @@ fn measure<F: FnOnce()>(env: &Env, f: F) -> u64 {
 fn bench_calculate_fee() {
     let t = FeeManagerTest::setup();
     let cost = measure(&t.env, || {
-        t.client().calculate_fee(&1_000_000, &50).unwrap();
+        t.client().calculate_fee(&1_000_000, &50);
     });
     assert_no_regression("calculate_fee", BASELINE_CALCULATE_FEE, cost);
 }
@@ -89,16 +91,20 @@ fn bench_calculate_fee() {
 fn bench_calculate_default_fee() {
     let t = FeeManagerTest::setup();
     let cost = measure(&t.env, || {
-        t.client().calculate_default_fee(&1_000_000).unwrap();
+        t.client().calculate_default_fee(&1_000_000);
     });
-    assert_no_regression("calculate_default_fee", BASELINE_CALCULATE_DEFAULT_FEE, cost);
+    assert_no_regression(
+        "calculate_default_fee",
+        BASELINE_CALCULATE_DEFAULT_FEE,
+        cost,
+    );
 }
 
 #[test]
 fn bench_default_rate() {
     let t = FeeManagerTest::setup();
     let cost = measure(&t.env, || {
-        t.client().default_rate().unwrap();
+        t.client().default_rate();
     });
     assert_no_regression("default_rate", BASELINE_DEFAULT_RATE, cost);
 }
@@ -108,7 +114,7 @@ fn bench_pause() {
     let t = FeeManagerTest::setup();
     let reason = t.reason("benchmark");
     let cost = measure(&t.env, || {
-        t.client().pause(&reason).unwrap();
+        t.client().pause(&reason);
     });
     assert_no_regression("pause", BASELINE_PAUSE, cost);
 }
@@ -117,7 +123,7 @@ fn bench_pause() {
 fn bench_unpause() {
     let t = FeeManagerTest::setup_paused();
     let cost = measure(&t.env, || {
-        t.client().unpause().unwrap();
+        t.client().unpause();
     });
     assert_no_regression("unpause", BASELINE_UNPAUSE, cost);
 }
@@ -126,7 +132,7 @@ fn bench_unpause() {
 fn bench_set_default_rate() {
     let t = FeeManagerTest::setup();
     let cost = measure(&t.env, || {
-        t.client().set_default_rate(&100).unwrap();
+        t.client().set_default_rate(&100);
     });
     assert_no_regression("set_default_rate", BASELINE_SET_DEFAULT_RATE, cost);
 }
@@ -162,26 +168,26 @@ fn print_baselines() {
     let reason = t.reason("benchmark");
 
     report!(&t.env, "calculate_fee(1_000_000, 50)", || {
-        t.client().calculate_fee(&1_000_000, &50).unwrap();
+        t.client().calculate_fee(&1_000_000, &50);
     });
     report!(&t.env, "calculate_default_fee(1_000_000)", || {
-        t.client().calculate_default_fee(&1_000_000).unwrap();
+        t.client().calculate_default_fee(&1_000_000);
     });
     report!(&t.env, "default_rate()", || {
-        t.client().default_rate().unwrap();
+        t.client().default_rate();
     });
     report!(&t.env, "pause(reason)", || {
-        t.client().pause(&reason).unwrap();
+        t.client().pause(&reason);
     });
 
     let t2 = FeeManagerTest::setup_paused();
     report!(&t2.env, "unpause()", || {
-        t2.client().unpause().unwrap();
+        t2.client().unpause();
     });
 
     let t3 = FeeManagerTest::setup();
     report!(&t3.env, "set_default_rate(100)", || {
-        t3.client().set_default_rate(&100).unwrap();
+        t3.client().set_default_rate(&100);
     });
     report!(&t3.env, "is_paused()", || {
         t3.client().is_paused();

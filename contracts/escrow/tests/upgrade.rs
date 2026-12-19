@@ -12,7 +12,7 @@
 //! real old-shaped bytes rather than a current record with a field zeroed out.
 
 use escrow::test_utils::{v1_deposit, EscrowTest, START_LEDGER};
-use escrow::{DEFAULT_TIMEOUT_LEDGERS, EscrowStatus, SCHEMA_VERSION};
+use escrow::{EscrowStatus, DEFAULT_TIMEOUT_LEDGERS, SCHEMA_VERSION};
 use stellar_spend_shared::errors::ContractError;
 
 // ── Pre-conditions: the seeded state really is the old layout ────────────────
@@ -240,7 +240,11 @@ fn migration_preserves_a_refunded_deposit() {
     t.client().migrate();
 
     let refunded = t.client().get_deposit(&0);
-    assert_eq!(refunded.status, EscrowStatus::Cancelled, "a refunded deposit must stay refunded");
+    assert_eq!(
+        refunded.status,
+        EscrowStatus::Cancelled,
+        "a refunded deposit must stay refunded"
+    );
     assert_eq!(refunded.amount, 1_200);
     assert_eq!(
         t.client().try_release(&0, &t.bridge),

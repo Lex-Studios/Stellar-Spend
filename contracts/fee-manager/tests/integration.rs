@@ -115,10 +115,7 @@ fn amount_boundaries_are_rejected_or_reported() {
 
     // The multiplication is checked, so the largest amount at 500 bp reports an
     // overflow instead of wrapping to a negative fee.
-    assert_eq!(
-        calc(&t, i128::MAX, 500),
-        Err(ContractError::Overflow)
-    );
+    assert_eq!(calc(&t, i128::MAX, 500), Err(ContractError::Overflow));
 }
 
 // ── Rounding ─────────────────────────────────────────────────────────────────
@@ -174,7 +171,9 @@ fn test_round_down_boundary_case() {
 fn test_calculate_fee_round_down_consistency() {
     let t = FeeManagerTest::setup();
 
-    let amounts = [1i128, 2, 3, 7, 13, 99, 100, 101, 999, 1_000, 1_234, 10_000, 10_001];
+    let amounts = [
+        1i128, 2, 3, 7, 13, 99, 100, 101, 999, 1_000, 1_234, 10_000, 10_001,
+    ];
     let rates = [0u32, 1, 2, 100, 333, 500, 999, 1_000, 5_000, 9_999, 10_000];
 
     for &amount in &amounts {
@@ -220,7 +219,10 @@ fn a_paused_contract_still_reports_its_configured_rate() {
 
     // Reading the rate is not a fee-bearing operation, so the circuit breaker
     // must not hide it.
-    assert_eq!(t.client().default_rate(), fee_manager::test_utils::DEFAULT_TEST_FEE_BP);
+    assert_eq!(
+        t.client().default_rate(),
+        fee_manager::test_utils::DEFAULT_TEST_FEE_BP
+    );
     // …but calculating one is.
     assert_eq!(
         t.client().try_calculate_fee(&1_000, &500),

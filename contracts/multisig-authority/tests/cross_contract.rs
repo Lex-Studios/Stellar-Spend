@@ -61,7 +61,12 @@ impl CrossFixture {
         // Deploy multisig-authority
         let multisig_id = env.register(multisig_authority::MultisigAuthority, ());
         let multisig_client = multisig_authority::MultisigAuthorityClient::new(&env, &multisig_id);
-        multisig_client.init(&admin, &signers, &DEFAULT_THRESHOLD, &DEFAULT_HIGH_VALUE_LIMIT);
+        multisig_client.init(
+            &admin,
+            &signers,
+            &DEFAULT_THRESHOLD,
+            &DEFAULT_HIGH_VALUE_LIMIT,
+        );
 
         // Deploy treasury with multisig as admin
         let treasury_id = env.register(treasury::TreasuryContract, ());
@@ -107,7 +112,9 @@ impl CrossFixture {
     }
 
     fn advance_past_proposal_expiry(&self) {
-        self.env.ledger().with_mut(|li| li.sequence_number += 120_960 + 1);
+        self.env
+            .ledger()
+            .with_mut(|li| li.sequence_number += 120_960 + 1);
     }
 }
 
@@ -130,7 +137,10 @@ fn multisig_can_propose_action_targeting_treasury() {
 
     let (sigs, _threshold, executable) = f.multisig().proposal_status(&proposal_id);
     assert_eq!(sigs, 1, "proposer's implicit signature counts");
-    assert!(executable, "value 0 is below high-value limit, so 1 signature suffices");
+    assert!(
+        executable,
+        "value 0 is below high-value limit, so 1 signature suffices"
+    );
 }
 
 #[test]

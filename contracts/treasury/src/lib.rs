@@ -70,17 +70,16 @@
 #![no_std]
 pub mod balance;
 
+use balance::BalanceManager;
 use soroban_sdk::{
     contract, contractimpl, contractmeta, contracttype, symbol_short, Address, Env, Map, String,
     Vec,
 };
-use balance::BalanceManager;
 use stellar_spend_shared::{
     errors::ContractError,
     events::{emit_treasury_withdraw, emit_treasury_withdraw_limit_set},
     validation::{
-        basis_points_of, check_schema_version, require_basis_points,
-        require_positive_amount,
+        basis_points_of, check_schema_version, require_basis_points, require_positive_amount,
     },
 };
 
@@ -142,12 +141,11 @@ pub struct TreasuryContract;
 #[contractimpl]
 impl TreasuryContract {
     /// Initialize treasury
-    pub fn initialize(
-        env: Env,
-        admin: Address,
-    ) -> Result<(), ContractError> {
-        let state: Option<TreasuryState> =
-            env.storage().instance().get(&String::from_str(&env, "state"));
+    pub fn initialize(env: Env, admin: Address) -> Result<(), ContractError> {
+        let state: Option<TreasuryState> = env
+            .storage()
+            .instance()
+            .get(&String::from_str(&env, "state"));
         if state.is_some() {
             return Err(ContractError::AlreadyInitialized);
         }
@@ -167,12 +165,20 @@ impl TreasuryContract {
         // is the treasury.
         let treasury = admin.clone();
 
-        env.storage().instance().set(&String::from_str(&env, "state"), &initial_state);
+        env.storage()
+            .instance()
+            .set(&String::from_str(&env, "state"), &initial_state);
         env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage().instance().set(&DataKey::Treasury, &treasury);
-        env.storage().instance().set(&DataKey::FeeSchedule, &schedule);
-        env.storage().instance().set(&DataKey::Schema, &SCHEMA_VERSION);
-        env.storage().instance().set(&DataKey::TotalCollected, &0i128);
+        env.storage()
+            .instance()
+            .set(&DataKey::FeeSchedule, &schedule);
+        env.storage()
+            .instance()
+            .set(&DataKey::Schema, &SCHEMA_VERSION);
+        env.storage()
+            .instance()
+            .set(&DataKey::TotalCollected, &0i128);
 
         Self::bump_instance_ttl(&env);
 
@@ -182,11 +188,9 @@ impl TreasuryContract {
     }
 
     /// Deposit funds with overflow protection
-    pub fn deposit(
-        env: Env,
-        amount: i128,
-    ) -> Result<i128, ContractError> {
-        let mut state: TreasuryState = env.storage()
+    pub fn deposit(env: Env, amount: i128) -> Result<i128, ContractError> {
+        let mut state: TreasuryState = env
+            .storage()
             .instance()
             .get(&String::from_str(&env, "state"))
             .ok_or(ContractError::NotInitialized)?;
@@ -197,24 +201,28 @@ impl TreasuryContract {
         state.total_balance = new_total;
         state.available = new_available;
 
-        env.storage().instance().set(&String::from_str(&env, "state"), &state);
+        env.storage()
+            .instance()
+            .set(&String::from_str(&env, "state"), &state);
         Self::bump_instance_ttl(&env);
 
         Ok(state.total_balance)
     }
 
     /// Withdraw funds with overflow protection
-    pub fn withdraw(
-        env: Env,
-        amount: i128,
-    ) -> Result<i128, ContractError> {
-        let mut state: TreasuryState = env.storage()
+    pub fn withdraw(env: Env, amount: i128) -> Result<i128, ContractError> {
+        let mut state: TreasuryState = env
+            .storage()
             .instance()
             .get(&String::from_str(&env, "state"))
             .ok_or(ContractError::NotInitialized)?;
 
         // Enforce the per-call withdrawal limit if one is configured.
-        if let Some(limit) = env.storage().instance().get::<_, i128>(&DataKey::WithdrawLimit) {
+        if let Some(limit) = env
+            .storage()
+            .instance()
+            .get::<_, i128>(&DataKey::WithdrawLimit)
+        {
             if amount > limit {
                 return Err(ContractError::InvalidAmount);
             }
@@ -224,7 +232,9 @@ impl TreasuryContract {
         let new_available = BalanceManager::sub(state.available, amount)?;
         state.total_balance = new_total;
         state.available = new_available;
-        env.storage().instance().set(&String::from_str(&env, "state"), &state);
+        env.storage()
+            .instance()
+            .set(&String::from_str(&env, "state"), &state);
         Self::bump_instance_ttl(&env);
 
         emit_treasury_withdraw(&env, amount, state.total_balance);
@@ -258,18 +268,18 @@ impl TreasuryContract {
         new_state.total_balance = new_total;
         new_state.available = new_available;
 
-        env.storage().instance().set(&String::from_str(&env, "state"), &new_state);
+        env.storage()
+            .instance()
+            .set(&String::from_str(env, "state"), &new_state);
         Self::bump_instance_ttl(env);
 
         Ok(new_state.total_balance)
     }
 
     /// Reserve funds (with checked math)
-    pub fn reserve(
-        env: Env,
-        amount: i128,
-    ) -> Result<i128, ContractError> {
-        let mut state: TreasuryState = env.storage()
+    pub fn reserve(env: Env, amount: i128) -> Result<i128, ContractError> {
+        let mut state: TreasuryState = env
+            .storage()
             .instance()
             .get(&String::from_str(&env, "state"))
             .ok_or(ContractError::NotInitialized)?;
@@ -280,18 +290,18 @@ impl TreasuryContract {
         state.reserved = new_reserved;
         state.available = new_available;
 
-        env.storage().instance().set(&String::from_str(&env, "state"), &state);
+        env.storage()
+            .instance()
+            .set(&String::from_str(&env, "state"), &state);
         Self::bump_instance_ttl(&env);
 
         Ok(state.reserved)
     }
 
     /// Release reserved funds (with checked math)
-    pub fn release_reserved(
-        env: Env,
-        amount: i128,
-    ) -> Result<i128, ContractError> {
-        let mut state: TreasuryState = env.storage()
+    pub fn release_reserved(env: Env, amount: i128) -> Result<i128, ContractError> {
+        let mut state: TreasuryState = env
+            .storage()
             .instance()
             .get(&String::from_str(&env, "state"))
             .ok_or(ContractError::NotInitialized)?;
@@ -302,7 +312,9 @@ impl TreasuryContract {
         state.reserved = new_reserved;
         state.available = new_available;
 
-        env.storage().instance().set(&String::from_str(&env, "state"), &state);
+        env.storage()
+            .instance()
+            .set(&String::from_str(&env, "state"), &state);
         Self::bump_instance_ttl(&env);
 
         Ok(state.available)
@@ -320,7 +332,9 @@ impl TreasuryContract {
         if limit == 0 {
             env.storage().instance().remove(&DataKey::WithdrawLimit);
         } else {
-            env.storage().instance().set(&DataKey::WithdrawLimit, &limit);
+            env.storage()
+                .instance()
+                .set(&DataKey::WithdrawLimit, &limit);
         }
         Self::bump_instance_ttl(&env);
         emit_treasury_withdraw_limit_set(&env, limit);
@@ -402,7 +416,6 @@ impl TreasuryContract {
         Self::load_schedule(&env)
     }
 
-
     /// Select the fee tier for a given amount from the schedule.
     fn select_tier(schedule: &Map<u64, u32>, amount: i128) -> u32 {
         let mut selected_threshold: Option<u64> = None;
@@ -423,32 +436,29 @@ impl TreasuryContract {
     }
 
     /// Collect a fee from the given amount and route to treasury.
-    pub fn collect_fee(
-        env: Env,
-        amount: i128,
-        recipient: Address,
-    ) -> Result<i128, ContractError> {
+    pub fn collect_fee(env: Env, amount: i128, recipient: Address) -> Result<i128, ContractError> {
         Self::require_current_schema(&env)?;
         let schedule = Self::load_schedule(&env)?;
         let fee = basis_points_of(amount, Self::select_tier(&schedule, amount))?;
         require_positive_amount(amount)?;
 
-        let mut state: TreasuryState = env.storage()
+        let mut state: TreasuryState = env
+            .storage()
             .instance()
             .get(&String::from_str(&env, "state"))
             .ok_or(ContractError::NotInitialized)?;
         let new_total = BalanceManager::add(state.total_balance, fee)?;
         state.total_balance = new_total;
 
-        env.storage().instance().set(&String::from_str(&env, "state"), &state);
+        env.storage()
+            .instance()
+            .set(&String::from_str(&env, "state"), &state);
         let prev_total: i128 = env
             .storage()
             .instance()
             .get(&DataKey::TotalCollected)
             .unwrap_or(0);
-        let new_collected = prev_total
-            .checked_add(fee)
-            .ok_or(ContractError::Overflow)?;
+        let new_collected = prev_total.checked_add(fee).ok_or(ContractError::Overflow)?;
         env.storage()
             .instance()
             .set(&DataKey::TotalCollected, &new_collected);
@@ -460,10 +470,7 @@ impl TreasuryContract {
     }
 
     /// Route funds to the treasury address. Admin only.
-    pub fn route_to_treasury(
-        env: Env,
-        amount: i128,
-    ) -> Result<i128, ContractError> {
+    pub fn route_to_treasury(env: Env, amount: i128) -> Result<i128, ContractError> {
         Self::require_current_schema(&env)?;
         if amount <= 0 {
             return Err(ContractError::InvalidAmount);
@@ -473,13 +480,16 @@ impl TreasuryContract {
             .instance()
             .get(&DataKey::Treasury)
             .ok_or(ContractError::NotInitialized)?;
-        let mut state: TreasuryState = env.storage()
+        let mut state: TreasuryState = env
+            .storage()
             .instance()
             .get(&String::from_str(&env, "state"))
             .ok_or(ContractError::NotInitialized)?;
         let new_total = BalanceManager::sub(state.total_balance, amount)?;
         state.total_balance = new_total;
-        env.storage().instance().set(&String::from_str(&env, "state"), &state);
+        env.storage()
+            .instance()
+            .set(&String::from_str(&env, "state"), &state);
         Self::bump_instance_ttl(&env);
 
         env.events()
@@ -488,10 +498,7 @@ impl TreasuryContract {
     }
 
     /// Update the treasury routing address. Admin only.
-    pub fn update_treasury(
-        env: Env,
-        treasury: Address,
-    ) -> Result<(), ContractError> {
+    pub fn update_treasury(env: Env, treasury: Address) -> Result<(), ContractError> {
         Self::require_current_schema(&env)?;
         Self::require_admin(&env)?;
         env.storage().instance().set(&DataKey::Treasury, &treasury);
@@ -520,10 +527,7 @@ impl TreasuryContract {
 
     /// The stored schema version.
     pub fn schema_version(env: Env) -> u32 {
-        env.storage()
-            .instance()
-            .get(&DataKey::Schema)
-            .unwrap_or(0)
+        env.storage().instance().get(&DataKey::Schema).unwrap_or(0)
     }
 
     /// Get the fee for a given amount based on the stored schedule.
@@ -610,9 +614,7 @@ impl TreasuryContract {
         for amount in amounts.iter() {
             require_positive_amount(amount)?;
             let fee = basis_points_of(amount, Self::select_tier(&schedule, amount))?;
-            total_fee = total_fee
-                .checked_add(fee)
-                .ok_or(ContractError::Overflow)?;
+            total_fee = total_fee.checked_add(fee).ok_or(ContractError::Overflow)?;
             fees.push_back(fee);
         }
 
@@ -631,7 +633,7 @@ impl TreasuryContract {
 
         env.events().publish(
             (symbol_short!("cbatch"),),
-            (recipient, total_fee, fees.len() as u32),
+            (recipient, total_fee, fees.len()),
         );
         Ok(fees)
     }

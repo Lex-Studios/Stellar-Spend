@@ -7,7 +7,7 @@ use stellar_spend_shared::errors::ContractError;
 use crate::test_utils::{
     assert_fresh_init_is_current, MultisigTest, DEFAULT_HIGH_VALUE_LIMIT, DEFAULT_THRESHOLD,
 };
-use crate::{DataKey, SCHEMA_VERSION, SignersConfig};
+use crate::{DataKey, SignersConfig, SCHEMA_VERSION};
 use soroban_sdk::testutils::Events as _;
 
 // ── Initialisation ───────────────────────────────────────────────────────────
@@ -954,7 +954,10 @@ fn boundary_proposal_exactly_at_high_value_limit_needs_one_signature() {
         &DEFAULT_HIGH_VALUE_LIMIT,
     );
 
-    assert_eq!(t.client().execute(&t.signer(0), &id), DEFAULT_HIGH_VALUE_LIMIT);
+    assert_eq!(
+        t.client().execute(&t.signer(0), &id),
+        DEFAULT_HIGH_VALUE_LIMIT
+    );
 }
 
 #[test]
@@ -1033,7 +1036,10 @@ fn threshold_one_with_three_signers_allows_any_single_signer() {
     let target = Address::generate(&t.env);
     let id = t.propose_high_value("1-of-3", &target);
     // Even high-value proposals need only one signature.
-    assert_eq!(t.client().execute(&t.signer(2), &id), DEFAULT_HIGH_VALUE_LIMIT * 10);
+    assert_eq!(
+        t.client().execute(&t.signer(2), &id),
+        DEFAULT_HIGH_VALUE_LIMIT * 10
+    );
 }
 
 // ── Storage reduction & parity tests (issue #1159) ─────────────────
@@ -1047,7 +1053,10 @@ fn storage_uses_datakey_enum_not_symbol_keys() {
 
     // DataKey::Signers should be present and contain the full config.
     let config: Option<crate::SignersConfig> = t.read_storage(&crate::DataKey::Signers);
-    assert!(config.is_some(), "SignersConfig must be stored under DataKey::Signers");
+    assert!(
+        config.is_some(),
+        "SignersConfig must be stored under DataKey::Signers"
+    );
     let config = config.unwrap();
     assert_eq!(config.admin, t.admin);
     assert_eq!(config.signers, t.signers);
@@ -1063,7 +1072,9 @@ fn signers_config_is_single_storage_entry() {
     let t = MultisigTest::setup();
 
     // DataKey::Signers should exist.
-    assert!(t.read_storage::<crate::SignersConfig>(&crate::DataKey::Signers).is_some());
+    assert!(t
+        .read_storage::<crate::SignersConfig>(&crate::DataKey::Signers)
+        .is_some());
 
     // DataKey::Admin, DataKey::Signers (as separate), DataKey::Threshold,
     // DataKey::HighValueLimit should NOT exist as separate entries.
@@ -1072,7 +1083,10 @@ fn signers_config_is_single_storage_entry() {
     let admin_val: Option<Address> = t
         .read_storage::<crate::SignersConfig>(&crate::DataKey::Signers)
         .map(|c| c.admin);
-    assert!(admin_val.is_some(), "admin should be accessible via SignersConfig");
+    assert!(
+        admin_val.is_some(),
+        "admin should be accessible via SignersConfig"
+    );
 }
 
 #[test]
@@ -1106,7 +1120,9 @@ fn storage_reduction_parity_with_admin_ops() {
     assert_eq!(t.client().get_high_value_limit(), 5_000);
 
     // Verify SignersConfig reflects all changes.
-    let config = t.read_storage::<crate::SignersConfig>(&crate::DataKey::Signers).unwrap();
+    let config = t
+        .read_storage::<crate::SignersConfig>(&crate::DataKey::Signers)
+        .unwrap();
     assert_eq!(config.signers.len(), 3);
     assert_eq!(config.threshold, 3);
     assert_eq!(config.high_value_limit, 5_000);
@@ -1136,7 +1152,9 @@ fn storage_reduction_parity_with_migration() {
     assert_eq!(t.client().schema_version(), SCHEMA_VERSION);
 
     // The SignersConfig should still be accessible after migration.
-    let config = t.read_storage::<crate::SignersConfig>(&crate::DataKey::Signers).unwrap();
+    let config = t
+        .read_storage::<crate::SignersConfig>(&crate::DataKey::Signers)
+        .unwrap();
     assert_eq!(config.admin, t.admin);
     assert_eq!(config.threshold, DEFAULT_THRESHOLD);
 }

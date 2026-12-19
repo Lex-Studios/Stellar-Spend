@@ -1,8 +1,8 @@
 //! Treasury unit tests.
 //!
 //! All setup comes from [`crate::test_utils`] (issue #818).
-use stellar_spend_shared::errors::ContractError;
 use soroban_sdk::{symbol_short, Address, Vec};
+use stellar_spend_shared::errors::ContractError;
 
 use crate::test_utils::{assert_fresh_init_is_current, TreasuryTest};
 use crate::{MAX_FEE_TIERS, MAX_SINGLE_FEE_BP, SCHEMA_VERSION};
@@ -785,9 +785,15 @@ fn reserved_funds_cannot_cover_an_overdraft() {
     let before = client.get_state();
     assert_eq!(before.available, 25);
 
-    assert_eq!(client.try_withdraw(&26), Err(Ok(ContractError::InsufficientBalance)));
+    assert_eq!(
+        client.try_withdraw(&26),
+        Err(Ok(ContractError::InsufficientBalance))
+    );
     assert_eq!(client.get_state(), before);
-    assert_eq!(client.try_release_reserved(&76), Err(Ok(ContractError::InsufficientBalance)));
+    assert_eq!(
+        client.try_release_reserved(&76),
+        Err(Ok(ContractError::InsufficientBalance))
+    );
     assert_eq!(client.get_state(), before);
 
     assert_eq!(client.withdraw(&25), 75);
@@ -802,8 +808,14 @@ fn reconcile_ledger_with_one_asset_in_a_multi_asset_account() {
 
     let t = TreasuryTest::setup();
     let client = t.client();
-    let asset = t.env.register_stellar_asset_contract_v2(t.admin.clone()).address();
-    let other = t.env.register_stellar_asset_contract_v2(t.outsider.clone()).address();
+    let asset = t
+        .env
+        .register_stellar_asset_contract_v2(t.admin.clone())
+        .address();
+    let other = t
+        .env
+        .register_stellar_asset_contract_v2(t.outsider.clone())
+        .address();
     let token = Client::new(&t.env, &asset);
     let unrelated = Client::new(&t.env, &other);
 
@@ -821,7 +833,10 @@ fn reconcile_ledger_with_one_asset_in_a_multi_asset_account() {
         assert_eq!(unrelated.balance(&t.contract_id), 500);
     };
     reconcile();
-    assert_eq!(client.try_withdraw(&101), Err(Ok(ContractError::InsufficientBalance)));
+    assert_eq!(
+        client.try_withdraw(&101),
+        Err(Ok(ContractError::InsufficientBalance))
+    );
     reconcile();
     assert_eq!(client.withdraw(&60), 40);
     token.transfer(&t.contract_id, &t.outsider, &60);
@@ -853,7 +868,10 @@ fn treasury_entrypoints_preserve_wire_names_arguments_and_results() {
     let deposited: i128 =
         env.invoke_contract(id, &symbol_short!("deposit"), (80_i128,).into_val(env));
     assert_eq!(deposited, 80);
-    assert_eq!(t.client().try_withdraw(&31), Err(Ok(ContractError::InvalidAmount)));
+    assert_eq!(
+        t.client().try_withdraw(&31),
+        Err(Ok(ContractError::InvalidAmount))
+    );
     let remaining: i128 =
         env.invoke_contract(id, &symbol_short!("withdraw"), (30_i128,).into_val(env));
     assert_eq!(remaining, 50);

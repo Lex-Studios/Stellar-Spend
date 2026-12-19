@@ -272,8 +272,14 @@ mod tests {
 
     #[test]
     fn bounded_amount_validates_range() {
-        assert_eq!(require_bounded_amount(-1, 1000), Err(ContractError::InvalidInput));
-        assert_eq!(require_bounded_amount(1001, 1000), Err(ContractError::InvalidInput));
+        assert_eq!(
+            require_bounded_amount(-1, 1000),
+            Err(ContractError::InvalidInput)
+        );
+        assert_eq!(
+            require_bounded_amount(1001, 1000),
+            Err(ContractError::InvalidInput)
+        );
         assert_eq!(require_bounded_amount(0, 1000), Ok(()));
         assert_eq!(require_bounded_amount(500, 1000), Ok(()));
         assert_eq!(require_bounded_amount(1000, 1000), Ok(()));

@@ -30,8 +30,10 @@ use soroban_sdk::{symbol_short, Address, Env, String, Vec};
 
 /// Emit an admin initialized event.
 pub fn emit_admin_initialized(env: &Env, admin: Address) {
-    env.events()
-        .publish((symbol_short!("admin_ini"), "v1"), (admin, env.ledger().timestamp()));
+    env.events().publish(
+        (symbol_short!("admin_ini"), "v1"),
+        (admin, env.ledger().timestamp()),
+    );
 }
 
 /// Emit a multisig initialization event.
@@ -48,10 +50,22 @@ pub fn emit_multisig_initialized(
 }
 
 /// Emit an escrow deposit created event (for escrow contract).
-pub fn emit_escrow_deposit(env: &Env, deposit_id: u64, depositor: Address, amount: i128, bridge_address: Address) {
+pub fn emit_escrow_deposit(
+    env: &Env,
+    deposit_id: u64,
+    depositor: Address,
+    amount: i128,
+    bridge_address: Address,
+) {
     env.events().publish(
         (symbol_short!("escr_dep"), "v1"),
-        (deposit_id, depositor, amount, bridge_address, env.ledger().timestamp()),
+        (
+            deposit_id,
+            depositor,
+            amount,
+            bridge_address,
+            env.ledger().timestamp(),
+        ),
     );
 }
 
@@ -126,7 +140,14 @@ pub fn emit_multisig_proposal_created(
 ) {
     env.events().publish(
         (symbol_short!("msig_crt"), "v1"),
-        (proposal_id, proposer, description, target, value, env.ledger().timestamp()),
+        (
+            proposal_id,
+            proposer,
+            description,
+            target,
+            value,
+            env.ledger().timestamp(),
+        ),
     );
 }
 
@@ -222,18 +243,24 @@ pub fn emit_treasury_withdraw(env: &Env, amount: i128, remaining: i128) {
 }
 
 pub fn emit_contract_paused(env: &Env, caller: Address, reason: String) {
-    env.events()
-        .publish((symbol_short!("cntr_pau"), "v1"), (caller, reason, env.ledger().timestamp()));
+    env.events().publish(
+        (symbol_short!("cntr_pau"), "v1"),
+        (caller, reason, env.ledger().timestamp()),
+    );
 }
 
 pub fn emit_contract_unpaused(env: &Env, caller: Address) {
-    env.events()
-        .publish((symbol_short!("cntr_unp"), "v1"), (caller, env.ledger().timestamp()));
+    env.events().publish(
+        (symbol_short!("cntr_unp"), "v1"),
+        (caller, env.ledger().timestamp()),
+    );
 }
 
 pub fn emit_contract_upgraded(env: &Env, new_wasm_hash: Vec<u8>) {
-    env.events()
-        .publish((symbol_short!("cntr_upg"), "v1"), (new_wasm_hash, env.ledger().timestamp()));
+    env.events().publish(
+        (symbol_short!("cntr_upg"), "v1"),
+        (new_wasm_hash, env.ledger().timestamp()),
+    );
 }
 
 pub fn emit_contract_migrated(env: &Env, old_version: u32, new_version: u32) {

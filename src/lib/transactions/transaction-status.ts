@@ -23,7 +23,7 @@ export type TradeState =
   | 'completed'
   | 'failed';
 
-export const TRADE_TRANSITIONS: Record<TradeState, readonly TradeState[]> = {
+const TRADE_TRANSITIONS: Record<TradeState, readonly TradeState[]> = {
   draft: ['quoted'],
   quoted: ['source_tx_submitted', 'failed'],
   source_tx_submitted: ['bridge_pending', 'failed'],
@@ -36,35 +36,6 @@ export const TRADE_TRANSITIONS: Record<TradeState, readonly TradeState[]> = {
   failed: [],
 };
 
-export const PAYOUT_TRANSITIONS: Record<PayoutStatus, readonly PayoutStatus[]> = {
-  pending: ['validated', 'refunded', 'expired'],
-  validated: ['settled', 'refunded', 'expired'],
-  settled: [],
-  refunded: [],
-  expired: [],
-};
-
-export class InvalidTransitionError extends Error {
-  constructor(
-    public readonly from: TradeState,
-    public readonly to: TradeState,
-  ) {
-    super(`Invalid trade state transition: ${from} → ${to}`);
-    this.name = 'InvalidTransitionError';
-    Object.setPrototypeOf(this, new.target.prototype);
-  }
-}
-
 export function isValidTransition(from: TradeState, to: TradeState): boolean {
   return (TRADE_TRANSITIONS[from] as readonly string[]).includes(to);
-}
-
-function assertValidTransition(from: TradeState, to: TradeState): void {
-  if (!isValidTransition(from, to)) {
-    throw new InvalidTransitionError(from, to);
-  }
-}
-
-function isValidPayoutTransition(from: PayoutStatus, to: PayoutStatus): boolean {
-  return (PAYOUT_TRANSITIONS[from] as readonly string[]).includes(to);
 }

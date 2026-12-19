@@ -19,10 +19,7 @@
 use escrow::dispute::{DisputeHandler, DisputeStatus};
 use escrow::test_utils::EscrowTest;
 use escrow::EscrowStatus;
-use soroban_sdk::{
-    testutils::Address as _,
-    Address, String,
-};
+use soroban_sdk::{testutils::Address as _, Address, String};
 
 // ── Helper: create a dispute via DisputeHandler ──────────────────────────────
 
@@ -42,7 +39,11 @@ fn create_dispute(t: &EscrowTest, escrow_id: u64, initiator: &soroban_sdk::Addre
             evidence,
         )
     });
-    assert!(result.is_ok(), "dispute creation should succeed: {:?}", result);
+    assert!(
+        result.is_ok(),
+        "dispute creation should succeed: {:?}",
+        result
+    );
 }
 
 /// Resolve a dispute for the buyer with mocked auth for `resolver`.
@@ -55,7 +56,11 @@ fn resolve_for_buyer(t: &EscrowTest, escrow_id: u64, resolver: &soroban_sdk::Add
             Some(String::from_str(&t.env, "buyer is right")),
         )
     });
-    assert!(result.is_ok(), "resolve_for_buyer should succeed: {:?}", result);
+    assert!(
+        result.is_ok(),
+        "resolve_for_buyer should succeed: {:?}",
+        result
+    );
 }
 
 /// Resolve a dispute for the seller with mocked auth for `resolver`.
@@ -68,7 +73,11 @@ fn resolve_for_seller(t: &EscrowTest, escrow_id: u64, resolver: &soroban_sdk::Ad
             Some(String::from_str(&t.env, "seller is right")),
         )
     });
-    assert!(result.is_ok(), "resolve_for_seller should succeed: {:?}", result);
+    assert!(
+        result.is_ok(),
+        "resolve_for_seller should succeed: {:?}",
+        result
+    );
 }
 
 /// Dismiss a dispute with mocked auth for `resolver`.
@@ -81,14 +90,19 @@ fn dismiss_dispute(t: &EscrowTest, escrow_id: u64, resolver: &soroban_sdk::Addre
             Some(String::from_str(&t.env, "no valid dispute")),
         )
     });
-    assert!(result.is_ok(), "dismiss_dispute should succeed: {:?}", result);
+    assert!(
+        result.is_ok(),
+        "dismiss_dispute should succeed: {:?}",
+        result
+    );
 }
 
 // ── Helper: read dispute status from inside the contract context ─────────────
 
 fn dispute_status(t: &EscrowTest, escrow_id: u64) -> DisputeStatus {
-    t.env
-        .as_contract(&t.contract_id, || DisputeHandler::get_dispute_status(&t.env, escrow_id))
+    t.env.as_contract(&t.contract_id, || {
+        DisputeHandler::get_dispute_status(&t.env, escrow_id)
+    })
 }
 
 // ── Helper: read deposit status through the public API ──────────────────────
@@ -146,12 +160,16 @@ fn happy_path_create_dispute_resolve_for_buyer() {
     // Step 4: A resolved deposit cannot be released or refunded.
     assert_eq!(
         t.client().try_release(&deposit_id, &t.bridge),
-        Err(Ok(stellar_spend_shared::errors::ContractError::AlreadyProcessed)),
+        Err(Ok(
+            stellar_spend_shared::errors::ContractError::AlreadyProcessed
+        )),
         "resolved deposit must not be releasable"
     );
     assert_eq!(
         t.client().try_refund(&deposit_id),
-        Err(Ok(stellar_spend_shared::errors::ContractError::AlreadyProcessed)),
+        Err(Ok(
+            stellar_spend_shared::errors::ContractError::AlreadyProcessed
+        )),
         "resolved deposit must not be refundable"
     );
 }
@@ -185,11 +203,15 @@ fn happy_path_create_dispute_resolve_for_seller() {
     // Resolved deposit is terminal — no further operations.
     assert_eq!(
         t.client().try_release(&deposit_id, &t.bridge),
-        Err(Ok(stellar_spend_shared::errors::ContractError::AlreadyProcessed))
+        Err(Ok(
+            stellar_spend_shared::errors::ContractError::AlreadyProcessed
+        ))
     );
     assert_eq!(
         t.client().try_refund(&deposit_id),
-        Err(Ok(stellar_spend_shared::errors::ContractError::AlreadyProcessed))
+        Err(Ok(
+            stellar_spend_shared::errors::ContractError::AlreadyProcessed
+        ))
     );
 }
 
@@ -230,7 +252,9 @@ fn refund_after_dispute_dismissal() {
     t.advance_past_timeout();
     assert_eq!(
         t.client().try_refund(&deposit_id),
-        Err(Ok(stellar_spend_shared::errors::ContractError::AlreadyProcessed)),
+        Err(Ok(
+            stellar_spend_shared::errors::ContractError::AlreadyProcessed
+        )),
         "a dismissed dispute marks the deposit as Resolved; refund must be blocked"
     );
 }
@@ -309,7 +333,10 @@ fn dispute_status_is_none_before_creation() {
         "no dispute should exist before creation"
     );
     assert!(
-        !t.env.as_contract(&t.contract_id, || DisputeHandler::dispute_exists(&t.env, deposit_id)),
+        !t.env
+            .as_contract(&t.contract_id, || DisputeHandler::dispute_exists(
+                &t.env, deposit_id
+            )),
         "dispute_exists should return false before creation"
     );
 }
@@ -323,7 +350,10 @@ fn dispute_exists_after_creation() {
     create_dispute(&t, deposit_id, &initiator);
 
     assert!(
-        t.env.as_contract(&t.contract_id, || DisputeHandler::dispute_exists(&t.env, deposit_id)),
+        t.env
+            .as_contract(&t.contract_id, || DisputeHandler::dispute_exists(
+                &t.env, deposit_id
+            )),
         "dispute_exists should return true after creation"
     );
 }
@@ -361,7 +391,9 @@ fn full_lifecycle_create_dispute_release_asserts_amount_at_each_step() {
     let recipient = Address::generate(&t.env);
     assert_eq!(
         t.client().try_release(&deposit_id, &recipient),
-        Err(Ok(stellar_spend_shared::errors::ContractError::AlreadyProcessed)),
+        Err(Ok(
+            stellar_spend_shared::errors::ContractError::AlreadyProcessed
+        )),
         "release must be blocked on a resolved deposit"
     );
 }
@@ -391,7 +423,9 @@ fn full_lifecycle_create_dispute_dismiss_then_blocked_from_refund() {
     t.advance_past_timeout();
     assert_eq!(
         t.client().try_refund(&deposit_id),
-        Err(Ok(stellar_spend_shared::errors::ContractError::AlreadyProcessed)),
+        Err(Ok(
+            stellar_spend_shared::errors::ContractError::AlreadyProcessed
+        )),
         "refund must be blocked after dispute dismissal resolved the deposit"
     );
 
@@ -424,11 +458,18 @@ fn disputing_a_nonexistent_deposit_creates_dispute_but_does_not_corrupt_state() 
         )
     });
     // Dispute creation succeeds (it does not check deposit existence).
-    assert!(result.is_ok(), "dispute creation on nonexistent deposit should not panic");
+    assert!(
+        result.is_ok(),
+        "dispute creation on nonexistent deposit should not panic"
+    );
 
     // The dispute record exists.
     assert!(
-        t.env.as_contract(&t.contract_id, || DisputeHandler::dispute_exists(&t.env, nonexistent_id)),
+        t.env
+            .as_contract(&t.contract_id, || DisputeHandler::dispute_exists(
+                &t.env,
+                nonexistent_id
+            )),
         "dispute record should exist"
     );
 

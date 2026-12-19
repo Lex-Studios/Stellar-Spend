@@ -1,4 +1,5 @@
 import type { Transaction } from './types';
+import { parseAmount } from './transaction-values';
 
 export interface SearchFilters {
   query?: string;
@@ -45,10 +46,10 @@ export class TransactionSearchService {
 
     // Amount range
     if (filters.amountMin !== undefined) {
-      results = results.filter((tx) => parseFloat(tx.amount) >= filters.amountMin!);
+      results = results.filter((tx) => parseAmount(tx.amount) >= filters.amountMin!);
     }
     if (filters.amountMax !== undefined) {
-      results = results.filter((tx) => parseFloat(tx.amount) <= filters.amountMax!);
+      results = results.filter((tx) => parseAmount(tx.amount) <= filters.amountMax!);
     }
 
     // Currency filter

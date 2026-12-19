@@ -94,6 +94,19 @@ export default [
   {
     ignores: ['.next/**', 'node_modules/**', 'public/sw.js'],
   },
+  // Type-aware rules (e.g. @typescript-eslint/no-floating-promises) need type
+  // information. Without it ESLint aborts on every linted file. The
+  // dedicated tsconfig.eslint.json also covers test files, which the build
+  // tsconfig excludes.
+  {
+    files: ['**/*.{js,jsx,ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        project: './tsconfig.eslint.json',
+        tsconfigRootDir: __dirname,
+      },
+    },
+  },
   {
     files: ['**/*.{js,jsx,ts,tsx}'],
     languageOptions: {

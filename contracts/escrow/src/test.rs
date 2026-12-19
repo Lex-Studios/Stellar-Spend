@@ -12,7 +12,7 @@ use soroban_sdk::{
 use stellar_spend_shared::errors::ContractError;
 
 use crate::test_utils::{assert_fresh_init_is_current, EscrowTest, START_LEDGER};
-use crate::{DEFAULT_TIMEOUT_LEDGERS, EscrowStatus, MAX_TIMEOUT_LEDGERS, SCHEMA_VERSION};
+use crate::{EscrowStatus, DEFAULT_TIMEOUT_LEDGERS, MAX_TIMEOUT_LEDGERS, SCHEMA_VERSION};
 use soroban_sdk::testutils::Events as _;
 
 // ── Initialisation ───────────────────────────────────────────────────────────
@@ -245,7 +245,10 @@ fn refund_succeeds_after_timeout_for_depositor() {
         },
     }]);
 
-    assert!(t.client().try_refund(&id).is_err(), "refund must be rejected");
+    assert!(
+        t.client().try_refund(&id).is_err(),
+        "refund must be rejected"
+    );
 
     // With the depositor's own authorisation the same refund goes through.
     t.env.mock_auths(&[MockAuth {
@@ -485,10 +488,7 @@ fn release_is_rejected_while_the_reentrancy_lock_is_held() {
 
     // Simulate a reentrant context: set the lock as if a call is in progress.
     t.env.as_contract(&t.contract_id, || {
-        t.env
-            .storage()
-            .instance()
-            .set(&DataKey::Lock, &true);
+        t.env.storage().instance().set(&DataKey::Lock, &true);
     });
 
     // The outer release call must be rejected — the lock is already held.
@@ -500,10 +500,7 @@ fn release_is_rejected_while_the_reentrancy_lock_is_held() {
 
     // After clearing the lock the call succeeds normally.
     t.env.as_contract(&t.contract_id, || {
-        t.env
-            .storage()
-            .instance()
-            .set(&DataKey::Lock, &false);
+        t.env.storage().instance().set(&DataKey::Lock, &false);
     });
     assert_eq!(t.client().release(&id, &recipient), 500);
 }
@@ -518,10 +515,7 @@ fn refund_is_rejected_while_the_reentrancy_lock_is_held() {
 
     // Hold the lock to simulate a re-entrant call.
     t.env.as_contract(&t.contract_id, || {
-        t.env
-            .storage()
-            .instance()
-            .set(&DataKey::Lock, &true);
+        t.env.storage().instance().set(&DataKey::Lock, &true);
     });
 
     assert_eq!(
@@ -532,10 +526,7 @@ fn refund_is_rejected_while_the_reentrancy_lock_is_held() {
 
     // After clearing the lock the refund succeeds.
     t.env.as_contract(&t.contract_id, || {
-        t.env
-            .storage()
-            .instance()
-            .set(&DataKey::Lock, &false);
+        t.env.storage().instance().set(&DataKey::Lock, &false);
     });
     assert_eq!(t.client().refund(&id), 300);
 }
@@ -654,8 +645,8 @@ fn refunded_deposit_cannot_be_released_or_refunded() {
 
 #[test]
 fn deposit_in_disputed_state_blocks_release_and_refund() {
-    use crate::DataKey;
     use crate::dispute::DisputeHandler;
+    use crate::DataKey;
 
     let t = EscrowTest::setup();
     let id = t.deposit(750);

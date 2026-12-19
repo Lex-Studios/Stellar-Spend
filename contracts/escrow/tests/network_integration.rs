@@ -7,52 +7,57 @@
 //! soroban test environment ([`EscrowTest::registered`]), which mirrors the
 //! semantics of a local Soroban network without requiring a live rpc node.
 
-use crate::test_utils::EscrowTest;
-use crate::EscrowStatus;
+use escrow::test_utils::EscrowTest;
+use escrow::EscrowStatus;
+use stellar_spend_shared::errors::ContractError;
 
 // ── Deposit → release ───────────────────────────────────────────────────────
 
 #[test]
 fn integration_deposit_then_release_marks_escrow_resolved() {
-    let t = EscrowTest::registered();
+    let t = EscrowTest::setup();
     let client = t.client();
 
-    let id = client.deposit(&t.depositor, 500, &t.bridge, 0).unwrap();
+    let id = client.deposit(&t.depositor, &500, &t.bridge, &0);
 
     // Freshly deposited escrow is pending until released.
-    assert_eq!(client.get_deposit(&id).unwrap().status, EscrowStatus::Pending);
+    assert_eq!(client.get_deposit(&id).status, EscrowStatus::Pending);
 
     // Settlement authority (admin) releases the escrow.
-    client.release(&id, &t.admin).unwrap();
-    assert_eq!(client.get_deposit(&id).unwrap().status, EscrowStatus::Resolved);
+    client.release(&id, &t.admin);
+    assert_eq!(client.get_deposit(&id).status, EscrowStatus::Resolved);
 }
 
 // ── Deposit → refund ────────────────────────────────────────────────────────
 
 #[test]
 fn integration_deposit_then_refund_returns_escrow_cancelled() {
-    let t = EscrowTest::registered();
+    let t = EscrowTest::setup();
     let client = t.client();
 
-    let id = client.deposit(&t.depositor, 250, &t.bridge, 0).unwrap();
-    assert_eq!(client.get_deposit(&id).unwrap().status, EscrowStatus::Pending);
+    let id = client.deposit(&t.depositor, &250, &t.bridge, &0);
+    assert_eq!(client.get_deposit(&id).status, EscrowStatus::Pending);
 
-    client.refund(&id).unwrap();
-    assert_eq!(client.get_deposit(&id).unwrap().status, EscrowStatus::Cancelled);
+    // Refunds are only allowed once the timeout ledger has passed.
+    t.advance_past_timeout();
+    client.refund(&id);
+    assert_eq!(client.get_deposit(&id).status, EscrowStatus::Cancelled);
 }
 
 // ── Settled escrows reject double settlement ────────────────────────────────
 
 #[test]
 fn integration_released_escrow_cannot_be_refunded() {
-    let t = EscrowTest::registered();
+    let t = EscrowTest::setup();
     let client = t.client();
 
-    let id = client.deposit(&t.depositor, 100, &t.bridge, 0).unwrap();
-    client.release(&id, &t.admin).unwrap();
-    assert_eq!(client.get_deposit(&id).unwrap().status, EscrowStatus::Resolved);
+    let id = client.deposit(&t.depositor, &100, &t.bridge, &0);
+    client.release(&id, &t.admin);
+    assert_eq!(client.get_deposit(&id).status, EscrowStatus::Resolved);
 
     // Refund after release is rejected (AlreadyProcessed).
-    let err = client.refund(&id).unwrap_err();
-    assert_eq!(err, stellar_spend_shared::errors::ContractError::AlreadyProcessed as u32);
+    assert_eq!(
+        client.try_refund(&id),
+        Err(Ok(ContractError::AlreadyProcessed))
+    );
 }

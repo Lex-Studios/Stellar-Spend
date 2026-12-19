@@ -25,8 +25,7 @@ pub(crate) fn pause(env: &Env, reason: String) -> Result<(), ContractError> {
     env.storage().instance().set(&DataKey::Paused, &true);
     env.storage().instance().set(&DataKey::PauseReason, &reason);
     storage::bump_instance_ttl(env);
-    env.events()
-        .publish((symbol_short!("pause"),), reason);
+    env.events().publish((symbol_short!("pause"),), reason);
     Ok(())
 }
 

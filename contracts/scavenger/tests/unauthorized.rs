@@ -23,11 +23,10 @@ fn pause_rejects_non_admin() {
             sub_invokes: &[],
         },
     }]);
-    assert!(
-        t.client()
-            .try_pause(&soroban_sdk::String::from_str(&t.env, "hack"))
-            .is_err()
-    );
+    assert!(t
+        .client()
+        .try_pause(&soroban_sdk::String::from_str(&t.env, "hack"))
+        .is_err());
 }
 
 #[test]

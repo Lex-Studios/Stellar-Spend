@@ -496,10 +496,7 @@ fn calculate_default_fee_rejects_an_amount_past_the_overflow_edge() {
 fn init_requires_the_admin_to_authorise() {
     let t = FeeManagerTest::registered();
     t.env.mock_auths(&[]);
-    assert!(t
-        .client()
-        .try_init(&t.admin, &DEFAULT_TEST_FEE_BP)
-        .is_err());
+    assert!(t.client().try_init(&t.admin, &DEFAULT_TEST_FEE_BP).is_err());
 }
 
 #[test]
@@ -507,7 +504,10 @@ fn unpause_requires_admin_authorisation() {
     let t = FeeManagerTest::setup_paused();
     t.env.mock_auths(&[]);
     assert!(t.client().try_unpause().is_err());
-    assert!(t.client().is_paused(), "a rejected unpause must leave the flag set");
+    assert!(
+        t.client().is_paused(),
+        "a rejected unpause must leave the flag set"
+    );
 }
 
 #[test]

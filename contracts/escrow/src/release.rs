@@ -7,8 +7,8 @@
 use soroban_sdk::{Address, Env};
 use stellar_spend_shared::{errors::ContractError, events::emit_escrow_released};
 
-use crate::{DataKey, EscrowStatus, INSTANCE_TTL_EXTEND_TO, INSTANCE_TTL_THRESHOLD};
 use crate::storage::{acquire_lock, load_deposits, release_lock, require_admin};
+use crate::{DataKey, EscrowStatus, INSTANCE_TTL_EXTEND_TO, INSTANCE_TTL_THRESHOLD};
 
 /// Release a deposit to `recipient`. Settlement authority only.
 ///

@@ -35,3 +35,6 @@ path = "tests/upgrade.rs"
 name = "benchmarks"
 path = "tests/benchmarks.rs"
 required-features = ["testutils"]
+
+[lints]
+workspace = true

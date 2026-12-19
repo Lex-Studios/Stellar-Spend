@@ -36,10 +36,13 @@
 #![no_std]
 
 pub mod pause;
-pub mod sweep;
 pub(crate) mod storage;
+pub mod sweep;
 
-use soroban_sdk::{contract, contractimpl, contractmeta, contracttype, symbol_short, Address, BytesN, Env, String, Vec};
+use soroban_sdk::{
+    contract, contractimpl, contractmeta, contracttype, symbol_short, Address, BytesN, Env, String,
+    Vec,
+};
 use stellar_spend_shared::errors::ContractError;
 
 pub use sweep::MAX_SWEEP_BATCH_SIZE;

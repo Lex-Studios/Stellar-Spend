@@ -79,7 +79,7 @@ export function computeSplitAmounts(
   }));
 }
 
-export function deriveSplitStatus(
+function deriveSplitStatus(
   results: SplitTransaction['results'],
   recipientCount: number,
 ): SplitTransaction['status'] {
@@ -121,10 +121,10 @@ export class SplitStorage {
     result: { status: 'completed' | 'failed'; error?: string },
   ): void {
     const all = this.getAll();
-    const idx = all.findIndex((s) => s.id === splitId);
-    if (idx === -1) return;
-    all[idx].results[recipientId] = result;
-    all[idx].status = deriveSplitStatus(all[idx].results, all[idx].recipients.length);
+    const split = all.find((s) => s.id === splitId);
+    if (!split) return;
+    split.results[recipientId] = result;
+    split.status = deriveSplitStatus(split.results, split.recipients.length);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
   }
 
@@ -173,34 +173,6 @@ export function calculateSplitFees(totalAmount: string, recipientCount: number):
   const netAmount = parseFloat((total - totalFee).toFixed(6));
 
   return { baseFee, perRecipientFee, totalFee, netAmount };
-}
-
-// ---------------------------------------------------------------------------
-// Execution
-// ---------------------------------------------------------------------------
-
-async function executeSplit(
-  splitId: string,
-  executeRecipient: (recipientId: string, amount: string) => Promise<void>,
-): Promise<SplitTransaction> {
-  const split = SplitStorage.getById(splitId);
-  if (!split) throw new Error(`Split ${splitId} not found`);
-
-  const withAmounts = computeSplitAmounts(split.totalAmount, split.recipients);
-
-  for (const recipient of withAmounts) {
-    try {
-      await executeRecipient(recipient.id, recipient.amount ?? '0');
-      SplitStorage.updateResult(splitId, recipient.id, { status: 'completed' });
-    } catch (err) {
-      SplitStorage.updateResult(splitId, recipient.id, {
-        status: 'failed',
-        error: err instanceof Error ? err.message : 'Unknown error',
-      });
-    }
-  }
-
-  return SplitStorage.getById(splitId) ?? split;
 }
 
 // ---------------------------------------------------------------------------
