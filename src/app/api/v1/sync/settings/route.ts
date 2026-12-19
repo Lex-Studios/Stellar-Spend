@@ -9,14 +9,6 @@ interface SyncSettingsRecord {
 }
 
 // In-memory store for demonstration; in production, this would be a database table
-// CREATE TABLE sync_settings (
-//   id SERIAL PRIMARY KEY,
-//   wallet VARCHAR(255) UNIQUE NOT NULL,
-//   sync_enabled BOOLEAN NOT NULL DEFAULT false,
-//   conflict_resolution_strategy VARCHAR(50) NOT NULL DEFAULT 'last-write-wins',
-//   updated_at BIGINT NOT NULL,
-//   created_at BIGINT NOT NULL
-// );
 const syncSettingsStore = new Map<string, SyncSettingsRecord>();
 
 /**
