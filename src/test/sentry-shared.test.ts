@@ -24,8 +24,7 @@ type Event = NonNullable<Parameters<typeof beforeSend>[0]>;
 type Breadcrumb = NonNullable<Parameters<typeof beforeBreadcrumb>[0]>;
 
 const asEvent = (value: Record<string, unknown>): Event => value as unknown as Event;
-const asBreadcrumb = (value: Record<string, unknown>): Breadcrumb =>
-  value as unknown as Breadcrumb;
+const asBreadcrumb = (value: Record<string, unknown>): Breadcrumb => value as unknown as Breadcrumb;
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -115,7 +114,9 @@ describe('scrubUrl', () => {
   });
 
   it('redacts sensitive query params on relative and absolute URLs', () => {
-    expect(scrubUrl('/payments?token=abc&status=ok')).toBe('/payments?token=%5BFiltered%5D&status=ok');
+    expect(scrubUrl('/payments?token=abc&status=ok')).toBe(
+      '/payments?token=%5BFiltered%5D&status=ok',
+    );
     expect(scrubUrl('https://example.com/cb?api_key=abc#frag')).toContain('api_key=%5BFiltered%5D');
   });
 
@@ -152,7 +153,10 @@ describe('beforeSend', () => {
     expect(request.url).toBe('/api/pay?token=%5BFiltered%5D&status=ok');
     expect(request.query_string).toBe('password=%5BFiltered%5D&status=ok');
     expect(request.data).toEqual({ credentials: { password: '[Filtered]' }, amount: 10 });
-    expect(request.headers).toEqual({ authorization: '[Filtered]', 'content-type': 'application/json' });
+    expect(request.headers).toEqual({
+      authorization: '[Filtered]',
+      'content-type': 'application/json',
+    });
     expect(request.cookies).toEqual({ session: '[Filtered]' });
     expect(request.env).toEqual({ API_KEY: '[Filtered]' });
     expect(result?.user).toEqual({ id: 'user-1', email: '[Filtered]', ip_address: '[Filtered]' });
