@@ -1,33 +1,33 @@
 import { validateAmount } from '@/lib/offramp';
 import { fetchPaycrestQuote, buildQuote, calculateBridgeAmount } from '@/lib/offramp';
 import { isSupportedCurrency } from '@/lib/currencies';
-import type { ServiceQuoteRequest, ServiceQuoteResponse } from '@stellar-spend/shared';
+import {
+  normalizeFeeMethod,
+  STABLECOIN_FEE_PERCENTAGE_STRING,
+  type ServiceQuoteRequest,
+  type ServiceQuoteResponse,
+} from '@stellar-spend/shared';
 
 // Re-export so existing callers that import from this module continue to work.
 // New code should import directly from '@stellar-spend/shared'.
 export type { ServiceQuoteRequest as QuoteRequest, ServiceQuoteResponse as QuoteResponse };
 
-const STABLECOIN_FEE = '0.5';
-
-const FEE_METHOD_MAP: Record<string, 'stablecoin' | 'native'> = {
-  USDC: 'stablecoin',
-  stablecoin: 'stablecoin',
-  XLM: 'native',
-  native: 'native',
-};
-
 export class QuoteService {
   async getQuote(request: ServiceQuoteRequest): Promise<ServiceQuoteResponse> {
     this.validateRequest(request);
 
-    const normalizedFee = FEE_METHOD_MAP[request.feeMethod];
+    const normalizedFee = normalizeFeeMethod(request.feeMethod);
     if (!normalizedFee) {
       throw new Error('feeMethod must be "USDC", "XLM", "stablecoin", or "native"');
     }
 
     const bridgeAmount =
       normalizedFee === 'stablecoin'
-        ? calculateBridgeAmount(String(request.amount), 'stablecoin', STABLECOIN_FEE)
+        ? calculateBridgeAmount(
+            String(request.amount),
+            'stablecoin',
+            STABLECOIN_FEE_PERCENTAGE_STRING,
+          )
         : String(request.amount);
 
     const paycrestQuote = await fetchPaycrestQuote(bridgeAmount, request.currency);
