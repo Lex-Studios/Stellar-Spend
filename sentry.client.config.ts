@@ -1,7 +1,7 @@
 /**
  * Sentry client-side (browser) configuration.
  *
- * Extends the shared base from `src/lib/sentryShared` with browser-only
+ * Extends the shared base from `src/lib/sentry-shared.ts` with browser-only
  * integrations: Session Replay and Browser Tracing.
  *
  * Loaded automatically by `@sentry/nextjs` for the browser bundle.
