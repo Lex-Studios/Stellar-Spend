@@ -14,7 +14,7 @@
  * announced as a busy status region by default, and can be hidden from
  * assistive tech via `aria-hidden` when it is purely decorative.
  */
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/cn';
 
 export type SkeletonShape = 'line' | 'circle' | 'rect';
 
@@ -64,11 +64,7 @@ export function Skeleton({
       aria-busy={isDecorative ? undefined : true}
       aria-hidden={isDecorative ? true : undefined}
       aria-label={isDecorative ? undefined : label}
-      className={cn(
-        'skeleton animate-pulse bg-muted',
-        shapeClasses[shape],
-        className,
-      )}
+      className={cn('skeleton animate-pulse bg-muted', shapeClasses[shape], className)}
       style={{ width: toCssSize(width), height: toCssSize(height), ...style }}
       {...props}
     />
@@ -114,15 +110,10 @@ export function Empty({
           {icon}
         </div>
       ) : null}
-      {title ? (
-        <p className="text-sm font-medium text-foreground">{title}</p>
-      ) : null}
-      {description ? (
-        <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
-      ) : null}
+      {title ? <p className="text-sm font-medium text-foreground">{title}</p> : null}
+      {description ? <p className="max-w-sm text-sm text-muted-foreground">{description}</p> : null}
       {children}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );
 }
-</｜｜DSML｜｜ parameter>
