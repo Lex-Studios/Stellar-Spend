@@ -92,7 +92,9 @@ fn fee_manager_computes_correct_fee_for_escrow_deposit_amount() {
 
     let amount: i128 = 1_000_000;
     // Deposit into escrow.
-    let deposit_id = f.escrow().deposit(&f.depositor, &amount, &f.bridge, &DEFAULT_FEE_BP);
+    let deposit_id = f
+        .escrow()
+        .deposit(&f.depositor, &amount, &f.bridge, &DEFAULT_FEE_BP);
     let record = f.escrow().get_deposit(&deposit_id);
     assert_eq!(record.amount, amount);
 
@@ -117,7 +119,9 @@ fn deposited_amount_equals_net_plus_fee() {
     let net = amount - fee;
 
     // Deposit with the quoted fee rate.
-    let deposit_id = f.escrow().deposit(&f.depositor, &amount, &f.bridge, &fee_bps);
+    let deposit_id = f
+        .escrow()
+        .deposit(&f.depositor, &amount, &f.bridge, &fee_bps);
 
     // Record the fee in the treasury.
     f.treasury().deposit(&fee);
@@ -143,7 +147,9 @@ fn full_escrow_fee_treasury_flow_balances_reconcile() {
     let fee_bps: u32 = DEFAULT_FEE_BP;
 
     // 1. Deposit into escrow.
-    let deposit_id = f.escrow().deposit(&f.depositor, &amount, &f.bridge, &fee_bps);
+    let deposit_id = f
+        .escrow()
+        .deposit(&f.depositor, &amount, &f.bridge, &fee_bps);
 
     // 2. Compute fee via fee-manager.
     let fee = f.fee_manager().calculate_fee(&amount, &fee_bps);
@@ -156,11 +162,17 @@ fn full_escrow_fee_treasury_flow_balances_reconcile() {
     let released = f.escrow().release(&deposit_id, &recipient);
 
     // 5. Verify: released == gross amount stored in escrow.
-    assert_eq!(released, amount, "released amount must equal the escrow's stored gross");
+    assert_eq!(
+        released, amount,
+        "released amount must equal the escrow's stored gross"
+    );
 
     // 6. Verify treasury balance = fee.
     let state = f.treasury().get_state();
-    assert_eq!(state.total_balance, fee, "treasury must hold exactly the computed fee");
+    assert_eq!(
+        state.total_balance, fee,
+        "treasury must hold exactly the computed fee"
+    );
 
     // 7. Conservation: released + treasury == original amount (when fee is taken from released).
     // In this model the escrow stores gross and fee is separately accounted:
@@ -177,7 +189,9 @@ fn refund_flow_escrow_fee_treasury_balances_reconcile() {
     let amount: i128 = 300_000;
     let fee_bps: u32 = DEFAULT_FEE_BP;
 
-    let deposit_id = f.escrow().deposit(&f.depositor, &amount, &f.bridge, &fee_bps);
+    let deposit_id = f
+        .escrow()
+        .deposit(&f.depositor, &amount, &f.bridge, &fee_bps);
     let fee = f.fee_manager().calculate_fee(&amount, &fee_bps);
     f.treasury().deposit(&fee);
 
@@ -187,10 +201,16 @@ fn refund_flow_escrow_fee_treasury_balances_reconcile() {
     });
 
     let refunded = f.escrow().refund(&deposit_id);
-    assert_eq!(refunded, amount, "refunded amount must equal the gross stored amount");
+    assert_eq!(
+        refunded, amount,
+        "refunded amount must equal the gross stored amount"
+    );
 
     let state = f.treasury().get_state();
-    assert_eq!(state.total_balance, fee, "treasury still holds the fee after a refund");
+    assert_eq!(
+        state.total_balance, fee,
+        "treasury still holds the fee after a refund"
+    );
 }
 
 // ── Paused fee-manager blocks fee calculation ─────────────────────────────────
@@ -204,13 +224,16 @@ fn paused_fee_manager_blocks_fee_calculation() {
 
     assert!(f.fee_manager().is_paused());
     assert_eq!(
-        f.fee_manager().try_calculate_fee(&1_000_000, &DEFAULT_FEE_BP),
+        f.fee_manager()
+            .try_calculate_fee(&1_000_000, &DEFAULT_FEE_BP),
         Err(Ok(ContractError::Paused)),
         "paused fee-manager must reject fee calculation"
     );
 
     // Escrow deposit itself is not gated on the fee-manager, so it still works.
-    let deposit_id = f.escrow().deposit(&f.depositor, &1_000_000i128, &f.bridge, &DEFAULT_FEE_BP);
+    let deposit_id = f
+        .escrow()
+        .deposit(&f.depositor, &1_000_000i128, &f.bridge, &DEFAULT_FEE_BP);
     assert_eq!(f.escrow().get_deposit(&deposit_id).amount, 1_000_000);
 }
 
@@ -245,7 +268,8 @@ fn multiple_deposits_fee_and_treasury_totals_are_correct() {
     let mut total_fee: i128 = 0;
 
     for &amount in amounts {
-        f.escrow().deposit(&f.depositor, &amount, &f.bridge, &fee_bps);
+        f.escrow()
+            .deposit(&f.depositor, &amount, &f.bridge, &fee_bps);
         let fee = f.fee_manager().calculate_fee(&amount, &fee_bps);
         f.treasury().deposit(&fee);
         total_fee += fee;
@@ -253,8 +277,7 @@ fn multiple_deposits_fee_and_treasury_totals_are_correct() {
 
     let state = f.treasury().get_state();
     assert_eq!(
-        state.total_balance,
-        total_fee,
+        state.total_balance, total_fee,
         "treasury must accumulate all fees"
     );
     // Each fee must be non-negative.

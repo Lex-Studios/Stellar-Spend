@@ -33,7 +33,9 @@
 
 #![no_std]
 
-use soroban_sdk::{contract, contractimpl, contractmeta, contracttype, Address, BytesN, Env, String};
+use soroban_sdk::{
+    contract, contractimpl, contractmeta, contracttype, Address, BytesN, Env, String,
+};
 use stellar_spend_shared::errors::ContractError;
 
 contractmeta!(key = "version", val = "1.0.0");

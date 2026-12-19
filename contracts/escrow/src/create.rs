@@ -9,8 +9,7 @@ use stellar_spend_shared::{
     errors::ContractError,
     events::emit_escrow_deposit,
     validation::{
-        check_schema_version, checked_add_ledgers, require_basis_points, require_positive_amount,
-        MAX_BASIS_POINTS,
+        checked_add_ledgers, require_basis_points, require_positive_amount, MAX_BASIS_POINTS,
     },
 };
 

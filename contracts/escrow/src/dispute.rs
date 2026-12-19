@@ -141,8 +141,8 @@ impl DisputeHandler {
         resolver: Address,
         notes: Option<String>,
     ) -> Result<(), DisputeError> {
-        let mut dispute = Self::load_dispute(env, escrow_id)
-            .ok_or(DisputeError::NoActiveDispute)?;
+        let mut dispute =
+            Self::load_dispute(env, escrow_id).ok_or(DisputeError::NoActiveDispute)?;
 
         // Check if already resolved
         if dispute.status == DisputeStatus::ResolvedForBuyer
@@ -163,10 +163,8 @@ impl DisputeHandler {
         Self::store_dispute(env, &dispute);
         Self::update_escrow_status(env, escrow_id, EscrowStatus::Resolved);
 
-        env.events().publish(
-            ("dispute_resolved_buyer", "v1"),
-            (escrow_id, resolver),
-        );
+        env.events()
+            .publish(("dispute_resolved_buyer", "v1"), (escrow_id, resolver));
 
         Ok(())
     }
@@ -178,8 +176,8 @@ impl DisputeHandler {
         resolver: Address,
         notes: Option<String>,
     ) -> Result<(), DisputeError> {
-        let mut dispute = Self::load_dispute(env, escrow_id)
-            .ok_or(DisputeError::NoActiveDispute)?;
+        let mut dispute =
+            Self::load_dispute(env, escrow_id).ok_or(DisputeError::NoActiveDispute)?;
 
         if dispute.status == DisputeStatus::ResolvedForBuyer
             || dispute.status == DisputeStatus::ResolvedForSeller
@@ -197,10 +195,8 @@ impl DisputeHandler {
         Self::store_dispute(env, &dispute);
         Self::update_escrow_status(env, escrow_id, EscrowStatus::Resolved);
 
-        env.events().publish(
-            ("dispute_resolved_seller", "v1"),
-            (escrow_id, resolver),
-        );
+        env.events()
+            .publish(("dispute_resolved_seller", "v1"), (escrow_id, resolver));
 
         Ok(())
     }
@@ -212,8 +208,8 @@ impl DisputeHandler {
         resolver: Address,
         notes: Option<String>,
     ) -> Result<(), DisputeError> {
-        let mut dispute = Self::load_dispute(env, escrow_id)
-            .ok_or(DisputeError::NoActiveDispute)?;
+        let mut dispute =
+            Self::load_dispute(env, escrow_id).ok_or(DisputeError::NoActiveDispute)?;
 
         if dispute.status == DisputeStatus::ResolvedForBuyer
             || dispute.status == DisputeStatus::ResolvedForSeller
@@ -231,10 +227,8 @@ impl DisputeHandler {
         Self::store_dispute(env, &dispute);
         Self::update_escrow_status(env, escrow_id, EscrowStatus::Resolved);
 
-        env.events().publish(
-            ("dispute_dismissed", "v1"),
-            (escrow_id, resolver),
-        );
+        env.events()
+            .publish(("dispute_dismissed", "v1"), (escrow_id, resolver));
 
         Ok(())
     }
@@ -259,17 +253,12 @@ impl DisputeHandler {
             .get(&DataKey::Disputes)
             .unwrap_or_else(|| Map::new(env));
         disputes.set(dispute.escrow_id, dispute.clone());
-        env.storage()
-            .instance()
-            .set(&DataKey::Disputes, &disputes);
+        env.storage().instance().set(&DataKey::Disputes, &disputes);
     }
 
     /// Load dispute (implementation specific)
     fn load_dispute(env: &Env, escrow_id: u64) -> Option<Dispute> {
-        let disputes: Map<u64, Dispute> = env
-            .storage()
-            .instance()
-            .get(&DataKey::Disputes)?;
+        let disputes: Map<u64, Dispute> = env.storage().instance().get(&DataKey::Disputes)?;
         disputes.get(escrow_id)
     }
 
@@ -299,5 +288,4 @@ impl DisputeHandler {
             env.storage().instance().set(&DataKey::Deposits, &deposits);
         }
     }
-
 }

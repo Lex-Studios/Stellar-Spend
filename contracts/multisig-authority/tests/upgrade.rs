@@ -141,10 +141,10 @@ fn migrate_requires_admin() {
 fn migrate_rejects_state_from_a_future_build() {
     let t = MultisigTest::setup();
     t.env.as_contract(&t.contract_id, || {
-        t.env.storage().instance().set(
-            &DataKey::Schema,
-            &(SCHEMA_VERSION + 1),
-        );
+        t.env
+            .storage()
+            .instance()
+            .set(&DataKey::Schema, &(SCHEMA_VERSION + 1));
     });
 
     assert_eq!(

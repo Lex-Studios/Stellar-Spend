@@ -131,7 +131,8 @@ fn assert_is_admin_reports_missing_storage_as_not_found() {
 fn assert_is_signer_accepts_a_recorded_signer() {
     let f = fixture();
     let signer = Address::generate(&f.env);
-    f.contract.set_signers(&Vec::from_array(&f.env, [signer.clone()]));
+    f.contract
+        .set_signers(&Vec::from_array(&f.env, [signer.clone()]));
 
     assert_eq!(f.contract.try_signer_gate(&signer), Ok(Ok(())));
 }

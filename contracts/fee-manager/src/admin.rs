@@ -3,7 +3,10 @@
 use soroban_sdk::{Address, BytesN, Env, String};
 use stellar_spend_shared::{
     errors::ContractError,
-    events::{emit_admin_initialized, emit_contract_paused, emit_contract_unpaused, emit_contract_migrated},
+    events::{
+        emit_admin_initialized, emit_contract_migrated, emit_contract_paused,
+        emit_contract_unpaused,
+    },
     validation::{check_schema_version, require_basis_points, require_string_len},
 };
 
@@ -156,7 +159,6 @@ impl Admin {
     }
 }
 
-
 /// Update the default fee rate. Admin only.
 pub fn set_default_rate(env: Env, fee_bp: u32) -> Result<(), ContractError> {
     let mut cache = InvocationCache::new();
@@ -165,7 +167,8 @@ pub fn set_default_rate(env: Env, fee_bp: u32) -> Result<(), ContractError> {
 
     env.storage().instance().set(&DataKey::DefaultRate, &fee_bp);
     bump_instance_ttl(&env);
-    env.events().publish((soroban_sdk::symbol_short!("rate"),), fee_bp);
+    env.events()
+        .publish((soroban_sdk::symbol_short!("rate"),), fee_bp);
     Ok(())
 }
 
@@ -183,7 +186,8 @@ pub fn upgrade(env: Env, new_wasm_hash: BytesN<32>) -> Result<(), ContractError>
     require_admin(&env)?;
     env.deployer().update_current_contract_wasm(new_wasm_hash);
     // Upgrade event emitted (no need to include hash in event)
-    env.events().publish((soroban_sdk::symbol_short!("upgrade"),), ());
+    env.events()
+        .publish((soroban_sdk::symbol_short!("upgrade"),), ());
     Ok(())
 }
 

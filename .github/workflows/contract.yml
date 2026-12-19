@@ -35,7 +35,7 @@ jobs:
         run: cd contracts && cargo clippy --workspace -- -D warnings
 
       - name: Check formatting
-        run: cd contracts && cargo fmt --workspace --check
+        run: cd contracts && cargo fmt --all --check
 
   build:
     runs-on: ubuntu-latest

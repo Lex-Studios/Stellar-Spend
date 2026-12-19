@@ -19,7 +19,9 @@
 use soroban_sdk::{Address, Env, Map};
 use stellar_spend_shared::{errors::ContractError, validation::check_schema_version};
 
-use crate::{DataKey, EscrowDeposit, INSTANCE_TTL_EXTEND_TO, INSTANCE_TTL_THRESHOLD, SCHEMA_VERSION};
+use crate::{
+    DataKey, EscrowDeposit, INSTANCE_TTL_EXTEND_TO, INSTANCE_TTL_THRESHOLD, SCHEMA_VERSION,
+};
 
 /// Load the full deposit map from instance storage.
 ///

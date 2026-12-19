@@ -16,7 +16,7 @@
 //! generates inputs at test time and shrinks counterexamples on failure.
 
 use escrow::test_utils::EscrowTest;
-use escrow::{MAX_TIMEOUT_LEDGERS, EscrowStatus};
+use escrow::{EscrowStatus, MAX_TIMEOUT_LEDGERS};
 use proptest::prelude::*;
 use soroban_sdk::testutils::Address as _;
 use soroban_sdk::Address;
@@ -178,7 +178,8 @@ proptest! {
         prop_assert_eq!(
             result,
             Err(Ok(ContractError::InvalidAmount)),
-            "non-positive amount {amount} must yield InvalidAmount"
+            "non-positive amount {} must yield InvalidAmount",
+            amount
         );
     }
 
@@ -194,7 +195,8 @@ proptest! {
         prop_assert_eq!(
             result,
             Err(Ok(ContractError::InvalidInput)),
-            "fee_bps {fee_bps} above 10_000 must yield InvalidInput"
+            "fee_bps {} above 10_000 must yield InvalidInput",
+            fee_bps
         );
     }
 
@@ -252,8 +254,8 @@ proptest! {
         let record_a = t.client().get_deposit(&id_a);
         let record_b = t.client().get_deposit(&id_b);
 
-        prop_assert_eq!(record_a.depositor, t.depositor);
-        prop_assert_eq!(record_b.depositor, t.other);
+        prop_assert_eq!(record_a.depositor.clone(), t.depositor);
+        prop_assert_eq!(record_b.depositor.clone(), t.other);
         prop_assert_ne!(record_a.depositor, record_b.depositor);
     }
 
@@ -307,7 +309,9 @@ proptest! {
 #[test]
 fn amount_i128_max_is_stored_and_returned_correctly() {
     let t = EscrowTest::setup();
-    let id = t.client().deposit(&t.depositor, &i128::MAX, &t.bridge, &0u32);
+    let id = t
+        .client()
+        .deposit(&t.depositor, &i128::MAX, &t.bridge, &0u32);
     let record = t.client().get_deposit(&id);
     assert_eq!(record.amount, i128::MAX);
 }
@@ -316,7 +320,9 @@ fn amount_i128_max_is_stored_and_returned_correctly() {
 #[test]
 fn amount_i128_max_can_be_released() {
     let t = EscrowTest::setup();
-    let id = t.client().deposit(&t.depositor, &i128::MAX, &t.bridge, &0u32);
+    let id = t
+        .client()
+        .deposit(&t.depositor, &i128::MAX, &t.bridge, &0u32);
     let recipient = Address::generate(&t.env);
     let released = t.client().release(&id, &recipient);
     assert_eq!(released, i128::MAX);
@@ -326,7 +332,9 @@ fn amount_i128_max_can_be_released() {
 #[test]
 fn amount_i128_max_can_be_refunded() {
     let t = EscrowTest::setup();
-    let id = t.client().deposit(&t.depositor, &i128::MAX, &t.bridge, &0u32);
+    let id = t
+        .client()
+        .deposit(&t.depositor, &i128::MAX, &t.bridge, &0u32);
     t.advance_past_timeout();
     let refunded = t.client().refund(&id);
     assert_eq!(refunded, i128::MAX);
@@ -342,7 +350,9 @@ fn ledger_overflow_produces_overflow_error_not_panic() {
     t.client().init(&t.admin);
     t.client().set_timeout(&MAX_TIMEOUT_LEDGERS);
 
-    let result = t.client().try_deposit(&t.depositor, &1i128, &t.bridge, &0u32);
+    let result = t
+        .client()
+        .try_deposit(&t.depositor, &1i128, &t.bridge, &0u32);
     assert_eq!(
         result,
         Err(Ok(ContractError::Overflow)),

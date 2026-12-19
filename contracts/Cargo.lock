@@ -585,8 +585,11 @@ name = "escrow"
 version = "1.0.0"
 dependencies = [
  "escrow",
+ "fee-manager",
+ "proptest",
  "soroban-sdk",
  "stellar-spend-shared",
+ "treasury",
 ]
 
 [[package]]
@@ -1229,6 +1232,15 @@ dependencies = [
  "quick-error",
  "tempfile",
  "wait-timeout",
+]
+
+[[package]]
+name = "scavenger"
+version = "1.0.0"
+dependencies = [
+ "scavenger",
+ "soroban-sdk",
+ "stellar-spend-shared",
 ]
 
 [[package]]

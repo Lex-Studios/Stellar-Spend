@@ -6,8 +6,8 @@ use soroban_sdk::{
 };
 
 use crate::{
-    DataKey, MultisigAuthority, MultisigAuthorityClient, ProposalV1,
-    DEFAULT_PROPOSAL_TTL_LEDGERS, SCHEMA_VERSION, SignersConfig,
+    DataKey, MultisigAuthority, MultisigAuthorityClient, ProposalV1, SignersConfig,
+    DEFAULT_PROPOSAL_TTL_LEDGERS, SCHEMA_VERSION,
 };
 
 /// Ledger sequence every fixture starts at.
@@ -206,10 +206,10 @@ impl MultisigTest {
     /// Override the default high‑value limit for a re‑initialisation.
     pub fn override_high_value_limit(&mut self, new_limit: i128) {
         self.env.as_contract(&self.contract_id, || {
-            self.env
-                .storage()
-                .instance()
-                .set(&Symbol::new(&self.env, TEST_HIGH_VALUE_LIMIT_KEY), &new_limit);
+            self.env.storage().instance().set(
+                &Symbol::new(&self.env, TEST_HIGH_VALUE_LIMIT_KEY),
+                &new_limit,
+            );
         });
     }
 
@@ -238,12 +238,8 @@ impl MultisigTest {
             storage.remove(&DataKey::Schema);
         });
 
-        self.client().init(
-            &self.admin,
-            &self.signers,
-            &threshold,
-            &high_value_limit,
-        );
+        self.client()
+            .init(&self.admin, &self.signers, &threshold, &high_value_limit);
     }
 }
 

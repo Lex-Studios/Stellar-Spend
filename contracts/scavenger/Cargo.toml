@@ -29,3 +29,6 @@ path = "tests/unauthorized.rs"
 [[test]]
 name = "sweep_batch"
 path = "tests/sweep_batch.rs"
+
+[lints]
+workspace = true

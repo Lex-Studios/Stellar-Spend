@@ -24,15 +24,14 @@
 #![no_std]
 
 use soroban_sdk::{
-    contract, contractimpl, contractmeta, contracttype, vec, Address, BytesN, Env, Map, String,
-    Vec,
+    contract, contractimpl, contractmeta, contracttype, vec, Address, BytesN, Env, Map, String, Vec,
 };
 use stellar_spend_shared::{
     auth::verify_threshold,
     errors::ContractError,
     events::{
-        emit_multisig_initialized, emit_multisig_proposal_created, emit_multisig_signed,
-        emit_multisig_executed, emit_contract_migrated,
+        emit_contract_migrated, emit_multisig_executed, emit_multisig_initialized,
+        emit_multisig_proposal_created, emit_multisig_signed,
     },
     validation::{
         check_schema_version, checked_add_ledgers, require_non_empty_addresses,
@@ -153,13 +152,13 @@ impl MultisigAuthority {
         admin.require_auth();
 
         require_non_empty_addresses(&signers)?;
-        if signers.len() as u32 > MAX_SIGNERS {
+        if signers.len() > MAX_SIGNERS {
             return Err(ContractError::InvalidInput);
         }
         // A duplicated signer would otherwise count twice toward quorum, letting one
         // key satisfy a 2-of-N threshold on its own.
         require_unique_addresses(&signers)?;
-        require_valid_threshold(threshold, signers.len() as u32)?;
+        require_valid_threshold(threshold, signers.len())?;
         require_non_negative_amount(high_value_limit)?;
 
         let config = SignersConfig {
@@ -169,14 +168,20 @@ impl MultisigAuthority {
             high_value_limit,
         };
         env.storage().instance().set(&DataKey::Signers, &config);
-        env.storage().instance().set(
-            &DataKey::Proposals,
-            &Map::<String, Proposal>::new(&env),
-        );
-        env.storage().instance().set(&DataKey::Schema, &SCHEMA_VERSION);
+        env.storage()
+            .instance()
+            .set(&DataKey::Proposals, &Map::<String, Proposal>::new(&env));
+        env.storage()
+            .instance()
+            .set(&DataKey::Schema, &SCHEMA_VERSION);
         Self::bump_instance_ttl(&env);
 
-        emit_multisig_initialized(&env, config.admin, config.threshold, config.high_value_limit);
+        emit_multisig_initialized(
+            &env,
+            config.admin,
+            config.threshold,
+            config.high_value_limit,
+        );
         Ok(())
     }
 
@@ -356,7 +361,8 @@ impl MultisigAuthority {
         Self::bump_instance_ttl(&env);
 
         // For remove_signer, emit using a generic approach since no shared helper exists yet
-        env.events().publish((soroban_sdk::symbol_short!("rm_sgn"),), signer);
+        env.events()
+            .publish((soroban_sdk::symbol_short!("rm_sgn"),), signer);
         Ok(())
     }
 
@@ -398,7 +404,8 @@ impl MultisigAuthority {
         env.storage().instance().set(&DataKey::Signers, &config);
         Self::bump_instance_ttl(&env);
 
-        env.events().publish((soroban_sdk::symbol_short!("set_hvl"),), limit);
+        env.events()
+            .publish((soroban_sdk::symbol_short!("set_hvl"),), limit);
         Ok(())
     }
 
@@ -486,7 +493,8 @@ impl MultisigAuthority {
         assert_is_admin(&env, &admin)?;
         env.deployer().update_current_contract_wasm(new_wasm_hash);
         // Upgrade event emitted (no need to include hash in event)
-        env.events().publish((soroban_sdk::symbol_short!("upgrade"),), ());
+        env.events()
+            .publish((soroban_sdk::symbol_short!("upgrade"),), ());
         Ok(())
     }
 
@@ -534,9 +542,7 @@ impl MultisigAuthority {
                     },
                 );
             }
-            env.storage()
-                .instance()
-                .set(&DataKey::Proposals, &migrated);
+            env.storage().instance().set(&DataKey::Proposals, &migrated);
         }
 
         env.storage()

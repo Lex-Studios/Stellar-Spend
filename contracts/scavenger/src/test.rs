@@ -12,7 +12,7 @@ use stellar_spend_shared::errors::ContractError;
 
 use crate::{
     test_utils::{assert_fresh_init_is_current, ScavengerTest, START_LEDGER},
-    DataKey, ScavengerEntry, SCHEMA_VERSION, SweepStatus,
+    DataKey, ScavengerEntry, SweepStatus, SCHEMA_VERSION,
 };
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -65,7 +65,8 @@ fn init_is_rejected_twice() {
 fn entrypoints_reject_an_uninitialised_contract() {
     let t = ScavengerTest::registered();
     assert_eq!(
-        t.client().try_register(&t.operator, &t.asset, &100, &t.destination),
+        t.client()
+            .try_register(&t.operator, &t.asset, &100, &t.destination),
         Err(Ok(ContractError::NotInitialized))
     );
 }
@@ -419,7 +420,10 @@ fn approve_sweep_clears_the_lock_on_success() {
             .get(&DataKey::Lock)
             .unwrap_or(false)
     });
-    assert!(!locked, "lock must be cleared after a successful approve_sweep");
+    assert!(
+        !locked,
+        "lock must be cleared after a successful approve_sweep"
+    );
 }
 
 #[test]
@@ -435,7 +439,10 @@ fn reject_sweep_clears_the_lock_on_success() {
             .get(&DataKey::Lock)
             .unwrap_or(false)
     });
-    assert!(!locked, "lock must be cleared after a successful reject_sweep");
+    assert!(
+        !locked,
+        "lock must be cleared after a successful reject_sweep"
+    );
 }
 
 // ── Event emissions ───────────────────────────────────────────────────────────
@@ -448,7 +455,13 @@ fn pause_emits_event_with_reason() {
 
     let events = t.env.events().all();
     let event = events.get(0).unwrap();
-    assert_event(event, &t.contract_id, &t.env, symbol_short!("pause"), reason);
+    assert_event(
+        event,
+        &t.contract_id,
+        &t.env,
+        symbol_short!("pause"),
+        reason,
+    );
 }
 
 #[test]
@@ -576,9 +589,8 @@ fn rejected_pause_attempt_emits_no_event() {
 
 /// Ledgers to advance so that the remaining instance TTL falls below the
 /// bump threshold but the storage has not yet expired.
-const ADVANCE_PAST_THRESHOLD: u32 = crate::INSTANCE_TTL_EXTEND_TO
-    - crate::INSTANCE_TTL_THRESHOLD
-    + 1_000;
+const ADVANCE_PAST_THRESHOLD: u32 =
+    crate::INSTANCE_TTL_EXTEND_TO - crate::INSTANCE_TTL_THRESHOLD + 1_000;
 
 #[test]
 fn instance_storage_expires_without_a_state_change_past_its_extension() {
@@ -636,5 +648,8 @@ fn register_requires_operator_authorisation() {
         .client()
         .try_register(&t.operator, &t.asset, &100, &t.destination)
         .is_err());
-    assert!(t.client().try_get_entry(&0).is_err(), "no entry may be written");
+    assert!(
+        t.client().try_get_entry(&0).is_err(),
+        "no entry may be written"
+    );
 }

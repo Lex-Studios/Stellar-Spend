@@ -45,8 +45,8 @@
 //! | `dispute`     | [`EscrowContract::set_timeout`], `can_refund`        |
 
 #![no_std]
-pub mod dispute;
 mod create;
+pub mod dispute;
 mod refund;
 mod release;
 pub(crate) mod storage;
