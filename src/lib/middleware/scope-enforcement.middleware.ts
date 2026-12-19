@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getRequiredScope, hasRequiredScope } from '@/lib/api-keys';
-import type { ApiKeyRecord } from '@/lib/api-keys/types';
+// Scope helpers live in a leaf module. The api-keys barrel also exports auth.ts,
+// which imports this middleware, so importing the barrel here would form a cycle.
+// eslint-disable-next-line no-restricted-imports -- leaf module; barrel would create a cycle (#1695)
+import { getRequiredScope, hasRequiredScope } from '@/lib/api-keys/scopes';
+import type { ApiKeyRecord } from '@/lib/api-keys';
 import { auditLoggingService } from '@/lib/audit-logging';
 import { ErrorHandler } from '@/lib/error-handler';
 import { logger } from '@/lib/logger';
@@ -27,7 +30,7 @@ export function enforceScope(request: NextRequest, apiKey: ApiKeyRecord): NextRe
       ip,
     });
 
-    auditLoggingService.logAction('authorization.denied', 'api_key', 'failure', {
+    void auditLoggingService.logAction('authorization.denied', 'api_key', 'failure', {
       userAddress: apiKey.id,
       resourceId: request.nextUrl.pathname,
       actionDetails: `Required scope "${requiredScope}" not granted. Assigned: [${apiKey.scopes.join(', ')}]`,

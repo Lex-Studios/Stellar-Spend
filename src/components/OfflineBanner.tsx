@@ -37,7 +37,7 @@ export default function OfflineBanner() {
 
     if (failedTransactions.length === 0) return;
 
-    (async () => {
+    void (async () => {
       setIsSyncing(true);
       for (const tx of failedTransactions) {
         await retryFailedTransaction(tx.id);

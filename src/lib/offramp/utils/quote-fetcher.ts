@@ -1,12 +1,8 @@
 import { isValidQuote } from './validation';
-import { fxRateService } from '@/lib/services';
-
-interface QuoteParams {
-  amount: string;
-  currency: string;
-  feeMethod: 'native' | 'stablecoin';
-  receiveAmount?: string;
-}
+// Import the leaf module directly. The services barrel re-exports bridge and
+// quote services, which import @/lib/offramp, so the barrel would form a cycle.
+// eslint-disable-next-line no-restricted-imports -- leaf module; barrel would create a cycle (#1695)
+import { fxRateService } from '@/lib/services/fx-rate.service';
 
 export interface QuoteResult {
   destinationAmount: string;

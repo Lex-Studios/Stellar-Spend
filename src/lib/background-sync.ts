@@ -76,7 +76,7 @@ export function useBackgroundSync() {
     setIsSupported(supported);
 
     if (supported) {
-      loadFailedTransactions();
+      void loadFailedTransactions();
       updateSyncStatus();
 
       // Update sync status every 5 seconds

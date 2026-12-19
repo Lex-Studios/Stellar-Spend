@@ -69,6 +69,19 @@ import { payoutService } from '@/lib/services'; // via barrel ✅
 
 The ESLint `no-restricted-imports` rule enforces this for `src/app/`, `src/components/`, and `src/hooks/`.
 
+## Enforced Boundaries (#1695)
+
+- **UI cannot import server modules.** Files in `src/components/`, `src/hooks/`
+  and `src/contexts/` may not import `@/lib/db`, `@/lib/repositories`,
+  `@/lib/middleware`, `@/lib/security`, the api-keys service, `next/headers`, or
+  Node built-ins such as `crypto`, `fs` and `pg`. ESLint enforces this in
+  `eslint.config.js`. Put server logic behind an API route and call it from the UI.
+- **No circular dependencies.** `npm run deps:check` (`scripts/check-circular-deps.js`)
+  builds the runtime import graph of `src/` and fails on any cycle. It runs in CI.
+  Type-only imports are ignored because they are erased at runtime.
+  To break a cycle, import the defining sibling module directly rather than the
+  barrel that re-exports it. Put a short comment on the import explaining why.
+
 ## Adding a New Module
 
 1. Create `src/lib/<module>/` directory

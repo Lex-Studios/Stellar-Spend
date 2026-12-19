@@ -412,7 +412,7 @@ export function useStellarWallet(networkPassphrase: string = 'Test SDF Network ;
   // Auto-reconnect after initialization
   useEffect(() => {
     if (!state.isConnected && !state.isAutoReconnecting && managerRef.current) {
-      autoReconnect();
+      void autoReconnect();
     }
   }, [autoReconnect, state.isConnected, state.isAutoReconnecting]);
 

@@ -224,6 +224,73 @@ export default [
   },
 
   // ---------------------------------------------------------------------------
+  // UI must not import server modules (#1695)
+  //
+  // Components, hooks and contexts run in the browser bundle. Modules that touch
+  // the database, the repository layer, Node built-ins (crypto, fs, ...), or
+  // Next.js server APIs must never be imported from them. Importing one would
+  // pull server code into the client bundle, or fail at runtime. Shared logic
+  // that the UI needs belongs in a client-safe module.
+  // ---------------------------------------------------------------------------
+  {
+    files: [
+      'src/components/**/*.{ts,tsx}',
+      'src/hooks/**/*.{ts,tsx}',
+      'src/contexts/**/*.{ts,tsx}',
+    ],
+    ignores: [
+      '**/*.test.{ts,tsx}',
+      '**/*.spec.{ts,tsx}',
+      '**/*.stories.{ts,tsx}',
+      '**/__tests__/**',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            'crypto',
+            'node:crypto',
+            'fs',
+            'node:fs',
+            'path',
+            'node:path',
+            'os',
+            'node:os',
+            'child_process',
+            'node:child_process',
+            'net',
+            'node:net',
+            'pg',
+            'next/headers',
+          ].map((name) => ({
+            name,
+            message: `'${name}' is a server-only module and cannot be imported from UI code.`,
+          })),
+          patterns: [
+            ...BOUNDARY_PATTERNS,
+            {
+              group: [
+                '@/lib/db',
+                '@/lib/db/*',
+                '@/lib/repositories',
+                '@/lib/repositories/*',
+                '@/lib/middleware',
+                '@/lib/middleware/*',
+                '@/lib/security',
+                '@/lib/security/*',
+                '@/lib/api-keys/service',
+              ],
+              message:
+                'UI code cannot import server modules (db, repositories, middleware, security, api-keys service). Move the logic behind an API route and call it from the UI.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // ---------------------------------------------------------------------------
   // Cross-package isolation
   //
   // packages/shared must be standalone — it cannot import from root src/ or
