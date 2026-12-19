@@ -11,6 +11,7 @@ const tsPlugin = require('@typescript-eslint/eslint-plugin');
 const reactHooksPlugin = require('eslint-plugin-react-hooks');
 const reactPlugin = require('eslint-plugin-react');
 const nextPlugin = require('@next/eslint-plugin-next');
+const importPlugin = require('eslint-plugin-import');
 
 // ---------------------------------------------------------------------------
 // Module boundary helpers
@@ -114,6 +115,7 @@ export default [
       react: reactPlugin,
       'react-hooks': reactHooksPlugin,
       '@typescript-eslint': tsPlugin,
+      import: importPlugin,
     },
     settings: {
       react: {
@@ -163,14 +165,27 @@ export default [
         { selector: 'function', format: ['camelCase', 'PascalCase'] },
         { selector: 'typeLike', format: ['PascalCase'] },
       ],
-      // Floating promises (unawaited async calls) hide errors silently.
-      // Prefix with `void` to explicitly opt out: `void somePromise()`.
-      '@typescript-eslint/no-floating-promises': 'error',
       // Empty catch blocks swallow errors with no trace.
       // At minimum log the caught error or rethrow it.
       // Prefix the catch parameter with _ to suppress when intentional:
       //   catch (_e) { /* intentionally ignored */ }
       'no-empty': ['error', { allowEmptyCatch: false }],
+
+      // ── Import ordering (#1685) ─────────────────────────────────────────────
+      // Groups: node builtins, external packages, internal aliases (@/…),
+      // then relative imports. Keeps diffs small and makes dependencies scannable.
+      'import/order': [
+        'error',
+        {
+          groups: ['builtin', 'external', 'internal', ['parent', 'sibling', 'index'], 'type'],
+          pathGroups: [
+            { pattern: '@/**', group: 'internal', position: 'before' },
+            { pattern: '@stellar-spend/**', group: 'internal', position: 'before' },
+          ],
+          pathGroupsExcludedImportTypes: ['builtin'],
+          'newlines-between': 'ignore',
+        },
+      ],
 
       // ── Function complexity & length rules (#1537) ──────────────────────────
       // These rules surface overly complex or long functions that are hard to
@@ -298,6 +313,30 @@ export default [
     files: ['src/lib/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+    },
+  },
+
+  // ---------------------------------------------------------------------------
+  // Type-aware rules (#1685).
+  //
+  // Rules that need type information require a TypeScript project. Only the
+  // application source covered by tsconfig.json is type-aware; tests, stories
+  // outside the project, and tooling files are linted without these rules
+  // (previously the whole run crashed on files outside the project).
+  // ---------------------------------------------------------------------------
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}', 'src/**/*.spec.{ts,tsx}', 'src/**/__tests__/**'],
+    languageOptions: {
+      parserOptions: {
+        project: './tsconfig.json',
+        tsconfigRootDir: __dirname,
+      },
+    },
+    rules: {
+      // Floating promises (unawaited async calls) hide errors silently.
+      // Prefix with `void` to explicitly opt out: `void somePromise()`.
+      '@typescript-eslint/no-floating-promises': 'error',
     },
   },
 ];

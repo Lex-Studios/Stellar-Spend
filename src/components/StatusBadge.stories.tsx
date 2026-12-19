@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { StatusBadge } from './StatusBadge';
+import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof StatusBadge> = {
   title: 'Design System/StatusBadge',

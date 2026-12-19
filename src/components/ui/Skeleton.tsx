@@ -5,7 +5,7 @@
  * (width/height) and shape (radius) props so feature-specific skeleton
  * markup can be replaced by this one primitive.
  */
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/cn';
 
 export type SkeletonShape = 'line' | 'circle' | 'rect';
 
