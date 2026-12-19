@@ -65,28 +65,138 @@ export function resolveTracesSampleRate(fallback = 0.1): number {
 // Shared `beforeSend` — strip PII / secrets from captured events
 // ---------------------------------------------------------------------------
 
-const SENSITIVE_KEYS = ['privateKey', 'secret', 'password', 'token', 'mnemonic'] as const;
-
 type SentryEvent = Parameters<NonNullable<BrowserOptions['beforeSend']>>[0];
 type SentryBreadcrumb = Parameters<NonNullable<BrowserOptions['beforeBreadcrumb']>>[0];
+type SentryRequest = NonNullable<SentryEvent['request']>;
+type SentryUser = NonNullable<SentryEvent['user']>;
+
+export const SENSITIVE_KEY_PATTERN =
+  /(?:auth|token|secret|password|passwd|pwd|private_?key|mnemonic|api[_-]?key|session|cookie|credit_?card|card_?number|cvv|ssn|email|ip_?address|phone|address|geo|username)/i;
+
+const REDACTED = '[Filtered]';
+
+/** True for plain records we can safely deep-copy. */
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
 
 /**
- * Scrub known sensitive field names from the captured event's request body.
- * Each entry-point can wrap or replace this with additional runtime logic.
+ * Recursively redact values stored under a sensitive key.
+ *
+ * Both arrays and nested objects are handled so a payload such as
+ * `{ form: { password: 'hunter2' } }` is scrubbed just like a top-level key.
+ * A `WeakSet` guards against cyclic input.
+ */
+export function scrubSensitiveData<T>(value: T, seen = new WeakSet<object>()): T {
+  if (Array.isArray(value)) {
+    if (seen.has(value)) return value;
+    seen.add(value);
+    return value.map((item) => scrubSensitiveData(item, seen)) as T;
+  }
+  if (isPlainRecord(value)) {
+    if (seen.has(value)) return value;
+    seen.add(value);
+    const result: Record<string, unknown> = {};
+    for (const [key, nested] of Object.entries(value)) {
+      result[key] = SENSITIVE_KEY_PATTERN.test(key) ? REDACTED : scrubSensitiveData(nested, seen);
+    }
+    return result as T;
+  }
+  return value;
+}
+
+/** Redact sensitive parameters in a URL's query string. */
+export function scrubUrl(url: string | undefined): string | undefined {
+  if (!url) return url;
+  try {
+    const parsed = new URL(url, 'http://sentry.local');
+    let changed = false;
+    parsed.searchParams.forEach((_, key) => {
+      if (SENSITIVE_KEY_PATTERN.test(key)) {
+        parsed.searchParams.set(key, REDACTED);
+        changed = true;
+      }
+    });
+    if (!changed) return url;
+    // Keep relative URLs relative — Sentry stores them exactly as observed.
+    if (!/^[a-z][a-z\d+.-]*:/i.test(url)) {
+      return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    }
+    return parsed.toString();
+  } catch {
+    // Malformed URLs are passed through; the raw value is not a structured PII field.
+    return url;
+  }
+}
+
+/** Redact sensitive entries in the three shapes Sentry uses for query strings. */
+function scrubQueryString(query: SentryRequest['query_string']): SentryRequest['query_string'] {
+  if (typeof query === 'string') {
+    const params = new URLSearchParams(query);
+    params.forEach((_, key) => {
+      if (SENSITIVE_KEY_PATTERN.test(key)) params.set(key, REDACTED);
+    });
+    return params.toString();
+  }
+  return scrubSensitiveData(query);
+}
+
+function scrubRequest(request: SentryRequest): SentryRequest {
+  const scrubbed: SentryRequest = { ...request };
+  // Assign field-by-field so absent fields stay absent under
+  // `exactOptionalPropertyTypes` instead of becoming explicit `undefined`.
+  if (request.url !== undefined) {
+    const url = scrubUrl(request.url);
+    if (url !== undefined) scrubbed.url = url;
+  }
+  if (request.query_string !== undefined) {
+    const query = scrubQueryString(request.query_string);
+    if (query !== undefined) scrubbed.query_string = query;
+  }
+  if (request.data !== undefined) scrubbed.data = scrubSensitiveData(request.data);
+  if (request.headers !== undefined) scrubbed.headers = scrubSensitiveData(request.headers);
+  if (request.cookies !== undefined) scrubbed.cookies = scrubSensitiveData(request.cookies);
+  if (request.env !== undefined) scrubbed.env = scrubSensitiveData(request.env);
+  return scrubbed;
+}
+
+function scrubUser(user: SentryUser): SentryUser {
+  // Justified exception: `id` is a pseudonymous correlation key, not PII, and
+  // is intentionally retained so issues can be grouped by affected account.
+  return scrubSensitiveData(user);
+}
+
+/** Scrub a single breadcrumb's structured data, leaving its human message intact. */
+function scrubBreadcrumb(breadcrumb: SentryBreadcrumb): SentryBreadcrumb {
+  // Justified exception: `message` is free-form text for debugging and cannot
+  // be scrubbed reliably without destroying the breadcrumb's usefulness.
+  const scrubbed: SentryBreadcrumb = { ...breadcrumb };
+  if (breadcrumb.data !== undefined) scrubbed.data = scrubSensitiveData(breadcrumb.data);
+  return scrubbed;
+}
+
+/**
+ * Scrub known sensitive fields from every structured PII carrier on a captured
+ * event before it leaves the runtime.
  */
 export function beforeSend(event: SentryEvent): SentryEvent | null {
-  if (event.request?.data) {
-    const data = event.request.data as Record<string, unknown>;
-    for (const key of SENSITIVE_KEYS) {
-      if (key in data) data[key] = '[Filtered]';
-    }
-  }
-  return event;
+  const scrubbed: SentryEvent = { ...event };
+  if (event.request) scrubbed.request = scrubRequest(event.request);
+  if (event.user) scrubbed.user = scrubUser(event.user);
+  if (event.contexts) scrubbed.contexts = scrubSensitiveData(event.contexts);
+  if (event.extra) scrubbed.extra = scrubSensitiveData(event.extra);
+  if (event.tags) scrubbed.tags = scrubSensitiveData(event.tags);
+  if (event.breadcrumbs) scrubbed.breadcrumbs = event.breadcrumbs.map(scrubBreadcrumb);
+  // Justified exception: `message` and `exception` are developer-supplied error
+  // context. Free-text scrubbing would destroy stack traces and root causes.
+  return scrubbed;
 }
 
 /**
  * Filter and reduce noise from breadcrumbs.
- * Removes low-value breadcrumbs that clutter error context.
+ * Removes low-value breadcrumbs that clutter error context, then scrubs data.
  */
 export function beforeBreadcrumb(breadcrumb: SentryBreadcrumb): SentryBreadcrumb | null {
   // Ignore common low-value console breadcrumbs
@@ -102,8 +212,7 @@ export function beforeBreadcrumb(breadcrumb: SentryBreadcrumb): SentryBreadcrumb
     }
   }
 
-  // Keep all other breadcrumbs
-  return breadcrumb;
+  return scrubBreadcrumb(breadcrumb);
 }
 
 // ---------------------------------------------------------------------------
@@ -152,6 +261,9 @@ export const sharedSentryOptions = {
   tracesSampleRate: resolveTracesSampleRate(
     typeof process !== 'undefined' && process.env.NODE_ENV === 'production' ? 0.1 : 1.0,
   ),
+  // Never let the SDK attach default PII (IP/user identifiers) implicitly;
+  // everything we do keep is scrubbed explicitly in `beforeSend` above.
+  sendDefaultPii: false,
   ignoreErrors: SHARED_IGNORE_ERRORS,
   beforeSend,
   beforeBreadcrumb,
