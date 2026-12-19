@@ -87,18 +87,22 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
  *
  * Both arrays and nested objects are handled so a payload such as
  * `{ form: { password: 'hunter2' } }` is scrubbed just like a top-level key.
- * A `WeakSet` guards against cyclic input.
+ * A `WeakMap` preserves shared/cyclic references instead of re-scrubbing them.
  */
-export function scrubSensitiveData<T>(value: T, seen = new WeakSet<object>()): T {
+export function scrubSensitiveData<T>(value: T, seen = new WeakMap<object, unknown>()): T {
   if (Array.isArray(value)) {
-    if (seen.has(value)) return value;
-    seen.add(value);
-    return value.map((item) => scrubSensitiveData(item, seen)) as T;
+    const cached = seen.get(value);
+    if (cached !== undefined) return cached as T;
+    const result: unknown[] = [];
+    seen.set(value, result);
+    for (const item of value) result.push(scrubSensitiveData(item, seen));
+    return result as T;
   }
   if (isPlainRecord(value)) {
-    if (seen.has(value)) return value;
-    seen.add(value);
+    const cached = seen.get(value);
+    if (cached !== undefined) return cached as T;
     const result: Record<string, unknown> = {};
+    seen.set(value, result);
     for (const [key, nested] of Object.entries(value)) {
       result[key] = SENSITIVE_KEY_PATTERN.test(key) ? REDACTED : scrubSensitiveData(nested, seen);
     }
