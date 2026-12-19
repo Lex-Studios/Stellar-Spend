@@ -2,8 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { entries, set, del, flushPattern } = vi.hoisted(() => ({
   entries: new Map<string, string>(),
-  set: vi.fn(async (key: string, value: string) => { entries.set(key, value); }),
-  del: vi.fn(async (key: string) => { entries.delete(key); }),
+  set: vi.fn(async (key: string, value: string) => {
+    entries.set(key, value);
+  }),
+  del: vi.fn(async (key: string) => {
+    entries.delete(key);
+  }),
   flushPattern: vi.fn(async (pattern: string) => {
     for (const key of entries.keys()) {
       if (key.startsWith(pattern.slice(0, -1))) entries.delete(key);
@@ -51,10 +55,22 @@ describe('central cache keys and invalidation (#1632)', () => {
     await getCachedTransaction('tx-1', async () => ({ status: 'pending' }));
 
     expect(set).toHaveBeenCalledWith(CacheKey.rate('usd'), expect.any(String), TTL.RATE * 2);
-    expect(set).toHaveBeenCalledWith(CacheKey.quote('100', 'usd', 'bank'), expect.any(String), TTL.QUOTE * 2);
+    expect(set).toHaveBeenCalledWith(
+      CacheKey.quote('100', 'usd', 'bank'),
+      expect.any(String),
+      TTL.QUOTE * 2,
+    );
     expect(set).toHaveBeenCalledWith(CacheKey.currencies(), expect.any(String), TTL.CURRENCIES * 2);
-    expect(set).toHaveBeenCalledWith(CacheKey.institutions('usd'), expect.any(String), TTL.INSTITUTIONS * 2);
-    expect(set).toHaveBeenCalledWith(CacheKey.transaction('tx-1'), expect.any(String), TTL.TRANSACTION * 2);
+    expect(set).toHaveBeenCalledWith(
+      CacheKey.institutions('usd'),
+      expect.any(String),
+      TTL.INSTITUTIONS * 2,
+    );
+    expect(set).toHaveBeenCalledWith(
+      CacheKey.transaction('tx-1'),
+      expect.any(String),
+      TTL.TRANSACTION * 2,
+    );
   });
 
   it('invalidates the same normalized keys used to populate entries', async () => {
@@ -93,7 +109,12 @@ describe('central cache keys and invalidation (#1632)', () => {
 
   it('coalesces concurrent cold misses for one key into one fetch', async () => {
     let resolveFetch!: (value: number) => void;
-    const fetcher = vi.fn(() => new Promise<number>((resolve) => { resolveFetch = resolve; }));
+    const fetcher = vi.fn(
+      () =>
+        new Promise<number>((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
 
     const first = getCachedRate('USD', fetcher);
     const second = getCachedRate('usd', fetcher);

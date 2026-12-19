@@ -11,79 +11,44 @@ import {
 } from './error-types';
 import { TimeoutError } from './offramp/utils/timeout';
 import { PaycrestHttpError } from './offramp/adapters/paycrest-adapter';
-import { logger } from './logger';
 
 /**
- * Extended error context that carries an optional request correlation id so it
- * can be surfaced in the standardized error envelope.
- */
-interface ExtendedErrorContext extends ErrorContext {
-  requestId?: string;
-}
-
-/**
- * Standardized error envelope emitted by this handler.
- *
- * Shape:
- *   {
- *     error: ErrorType,      // backwards-compatible discriminator
- *     code: string,          // machine-readable code (mirrors error type)
- *     message?: string,      // sanitized human-readable message
- *     details?: unknown,     // only present in non-production
- *     requestId?: string,    // present when a correlation id is available
- *   }
- */
-type StandardErrorEnvelope = StandardErrorResponse & {
-  code?: string;
-  requestId?: string;
-};
-
-/**
- * Centralized error handler for standardized API error responses.
- *
- * This is the single shared error helper used by every route under
- * `src/app/api/`. It maps known error types to the correct HTTP status and
- * emits the standardized `{ error, code, message?, details?, requestId? }`
- * envelope.
+ * Centralized error handler for standardized API error responses
  */
 export class ErrorHandler {
   /**
-   * Main error handling method that processes any error and returns a standardized response.
+   * Main error handling method that processes any error and returns a standardized response
    */
-  static handle(
-    error: unknown,
-    statusCode?: number,
-    requestId?: string,
-  ): NextResponse<StandardErrorResponse> {
+  static handle(error: unknown, statusCode?: number): NextResponse<StandardErrorResponse> {
     // Preserve the exact type/status/details for errors raised via ApiError factories
     if (error instanceof ApiError) {
-      const context: ExtendedErrorContext = {
+      const context: ErrorContext = {
         originalError: error,
         statusCode: error.statusCode,
         errorType: error.errorType,
         message: error.message,
         details: error.details,
-        requestId,
       };
-      return this.respond(context);
+      const response = this.formatResponse(context);
+      return NextResponse.json(response, { status: error.statusCode });
     }
 
-    // Handle timeout errors specifically (504 Gateway Timeout)
+    // Handle timeout errors specifically
     if (error instanceof TimeoutError) {
-      return this.timeout(error, requestId);
+      return this.timeout(error);
     }
 
     // Preserve HTTP status from Paycrest errors
     if (error instanceof PaycrestHttpError) {
-      const context: ExtendedErrorContext = {
+      const context: ErrorContext = {
         originalError: error,
         statusCode: error.status,
         errorType: this.classifyError(error, error.status),
         message: error.message,
         details: error.details as Record<string, unknown> | undefined,
-        requestId,
       };
-      return this.respond(context);
+      const response = this.formatResponse(context);
+      return NextResponse.json(response, { status: error.status });
     }
 
     // Map database errors to a server error (or their own status when present)
@@ -103,72 +68,71 @@ export class ErrorHandler {
       return this.respond(context);
     }
 
-    const context = this.createErrorContext(error, statusCode, requestId);
-    return this.respond(context);
+    return NextResponse.json(response, { status: context.statusCode });
   }
 
   /**
-   * Handle validation errors with consistent formatting.
+   * Handle validation errors with consistent formatting
    */
-  static validation(
-    message: string,
-    field?: string,
-    requestId?: string,
-  ): NextResponse<StandardErrorResponse> {
+  static validation(message: string, field?: string): NextResponse<StandardErrorResponse> {
     const errorMessage = field ? `Validation failed for field: ${field}` : message;
-    const context: ExtendedErrorContext = {
+    const context: ErrorContext = {
       originalError: new Error(errorMessage),
       statusCode: ERROR_STATUS_CODES[ErrorType.VALIDATION],
       errorType: ErrorType.VALIDATION,
       message: errorMessage,
-      requestId,
     };
-    return this.respond(context);
+
+    const response = this.formatResponse(context);
+    return NextResponse.json(response, { status: context.statusCode });
   }
 
   /**
-   * Handle not found errors.
+   * Handle not found errors
    */
-  static notFound(resource?: string, requestId?: string): NextResponse<StandardErrorResponse> {
+  static notFound(resource?: string): NextResponse<StandardErrorResponse> {
     const message = resource ? `${resource} not found` : 'Resource not found';
-    const context: ExtendedErrorContext = {
+    const context: ErrorContext = {
       originalError: new Error(message),
       statusCode: ERROR_STATUS_CODES[ErrorType.NOT_FOUND],
       errorType: ErrorType.NOT_FOUND,
       message,
-      requestId,
     };
-    return this.respond(context);
+
+    const response = this.formatResponse(context);
+    return NextResponse.json(response, { status: context.statusCode });
   }
 
   /**
-   * Handle unauthorized errors.
+   * Handle unauthorized errors
    */
-  static unauthorized(message?: string, requestId?: string): NextResponse<StandardErrorResponse> {
+  static unauthorized(message?: string): NextResponse<StandardErrorResponse> {
     const errorMessage = message || 'Unauthorized access';
-    const context: ExtendedErrorContext = {
+    const context: ErrorContext = {
       originalError: new Error(errorMessage),
       statusCode: ERROR_STATUS_CODES[ErrorType.UNAUTHORIZED],
       errorType: ErrorType.UNAUTHORIZED,
       message: errorMessage,
-      requestId,
     };
-    return this.respond(context);
+
+    const response = this.formatResponse(context);
+    return NextResponse.json(response, { status: context.statusCode });
   }
 
   /**
-   * Handle forbidden errors.
+   * Handle forbidden errors
    */
-  static forbidden(message?: string, requestId?: string): NextResponse<StandardErrorResponse> {
+  static forbidden(message?: string): NextResponse<StandardErrorResponse> {
     const errorMessage = message || 'Forbidden';
-    const context: ExtendedErrorContext = {
+    const context: ErrorContext = {
       originalError: new Error(errorMessage),
       statusCode: ERROR_STATUS_CODES[ErrorType.FORBIDDEN],
       errorType: ErrorType.FORBIDDEN,
       message: errorMessage,
-      requestId,
     };
-    return this.respond(context);
+
+    const response = this.formatResponse(context);
+    return NextResponse.json(response, { status: context.statusCode });
   }
 
   /**
@@ -177,38 +141,33 @@ export class ErrorHandler {
   static conflict(
     message: string,
     details?: Record<string, unknown>,
-    requestId?: string,
   ): NextResponse<StandardErrorResponse> {
-    const config = getEnvironmentConfig();
-    const context: ExtendedErrorContext = {
+    const context: ErrorContext = {
       originalError: new Error(message),
       statusCode: ERROR_STATUS_CODES[ErrorType.CONFLICT],
       errorType: ErrorType.CONFLICT,
       message,
-      details: config.includeDetails && !config.isProduction ? details : undefined,
-      requestId,
+      details: getEnvironmentConfig().includeDetails ? details : undefined,
     };
-    return this.respond(context);
+
+    const response = this.formatResponse(context);
+    return NextResponse.json(response, { status: context.statusCode });
   }
 
   /**
-   * Handle rate limit errors, optionally setting a Retry-After header.
+   * Handle rate limit errors, optionally setting a Retry-After header
    */
-  static rateLimit(
-    message?: string,
-    retryAfter?: number,
-    requestId?: string,
-  ): NextResponse<StandardErrorResponse> {
+  static rateLimit(message?: string, retryAfter?: number): NextResponse<StandardErrorResponse> {
     const errorMessage = message || 'Rate limit exceeded';
-    const context: ExtendedErrorContext = {
+    const context: ErrorContext = {
       originalError: new Error(errorMessage),
       statusCode: ERROR_STATUS_CODES[ErrorType.RATE_LIMIT],
       errorType: ErrorType.RATE_LIMIT,
       message: errorMessage,
-      requestId,
     };
 
-    const nextResponse = this.respond(context);
+    const response = this.formatResponse(context);
+    const nextResponse = NextResponse.json(response, { status: context.statusCode });
     if (retryAfter) {
       nextResponse.headers.set('Retry-After', retryAfter.toString());
     }
@@ -216,25 +175,20 @@ export class ErrorHandler {
   }
 
   /**
-   * Handle timeout errors with 504 Gateway Timeout.
+   * Handle timeout errors with 504 Gateway Timeout
    */
-  static timeout(error: TimeoutError, requestId?: string): NextResponse<StandardErrorResponse> {
-    const context: ExtendedErrorContext = {
+  static timeout(error: TimeoutError): NextResponse<StandardErrorResponse> {
+    const context: ErrorContext = {
       originalError: error,
       statusCode: 504,
       errorType: ErrorType.SERVER_ERROR,
       message: error.message,
-      requestId,
     };
-    return this.respond(context);
-  }
 
-  /**
-   * Handle server errors. In production the message is masked to avoid leaking
-   * internal details; the underlying error is still logged via the structured
-   * logger for observability.
-   */
-  static serverError(error?: unknown, requestId?: string): NextResponse<StandardErrorResponse> {
+    const response = this.formatResponse(context);
+    return NextResponse.json(response, { status: 504 });
+  }
+  static serverError(error?: unknown): NextResponse<StandardErrorResponse> {
     const config = getEnvironmentConfig();
     const message = config.isProduction
       ? 'Internal server error'
@@ -242,44 +196,21 @@ export class ErrorHandler {
         ? error.message
         : 'Internal server error';
 
-    const context: ExtendedErrorContext = {
+    const context: ErrorContext = {
       originalError: error || new Error('Internal server error'),
       statusCode: ERROR_STATUS_CODES[ErrorType.SERVER_ERROR],
       errorType: ErrorType.SERVER_ERROR,
       message,
-      requestId,
     };
-    return this.respond(context);
-  }
-
-  /**
-   * Build a NextResponse from an error context, logging server-side failures
-   * through the structured logger and emitting the standardized envelope.
-   */
-  private static respond(context: ExtendedErrorContext): NextResponse<StandardErrorResponse> {
-    // Log server-side failures (5xx) with structured context for observability.
-    if (context.statusCode >= 500) {
-      logger.error('API request failed', {
-        errorType: context.errorType,
-        statusCode: context.statusCode,
-        message: context.message,
-        requestId: context.requestId,
-        stack: isError(context.originalError) ? context.originalError.stack : undefined,
-      });
-    }
 
     const response = this.formatResponse(context);
     return NextResponse.json(response, { status: context.statusCode });
   }
 
   /**
-   * Create error context from various input types.
+   * Create error context from various input types
    */
-  private static createErrorContext(
-    error: unknown,
-    statusCode?: number,
-    requestId?: string,
-  ): ExtendedErrorContext {
+  private static createErrorContext(error: unknown, statusCode?: number): ErrorContext {
     const config = getEnvironmentConfig();
 
     // Handle different input types
@@ -290,8 +221,7 @@ export class ErrorHandler {
         errorType: this.classifyError(error, statusCode),
         message: error.message,
         stack: error.stack,
-        details: config.includeDetails && !config.isProduction ? { stack: error.stack } : undefined,
-        requestId,
+        details: config.includeDetails ? { stack: error.stack } : undefined,
       };
     }
 
@@ -301,7 +231,6 @@ export class ErrorHandler {
         statusCode: statusCode || ERROR_STATUS_CODES[ErrorType.SERVER_ERROR],
         errorType: this.classifyError(error, statusCode),
         message: error,
-        requestId,
       };
     }
 
@@ -311,8 +240,7 @@ export class ErrorHandler {
         statusCode: statusCode || ERROR_STATUS_CODES[ErrorType.SERVER_ERROR],
         errorType: this.classifyError(error, statusCode),
         message: error.message,
-        details: config.includeDetails && !config.isProduction ? error : undefined,
-        requestId,
+        details: config.includeDetails ? error : undefined,
       };
     }
 
@@ -322,12 +250,11 @@ export class ErrorHandler {
       statusCode: statusCode || ERROR_STATUS_CODES[ErrorType.SERVER_ERROR],
       errorType: ErrorType.SERVER_ERROR,
       message: 'An unexpected error occurred',
-      requestId,
     };
   }
 
   /**
-   * Classify error type based on error content and status code.
+   * Classify error type based on error content and status code
    */
   private static classifyError(error: unknown, statusCode?: number): ErrorType {
     if (statusCode) {
@@ -360,20 +287,12 @@ export class ErrorHandler {
   }
 
   /**
-   * Format the error response according to the standard envelope.
-   *
-   * - `error` and `code` are always present (backwards-compatible discriminator).
-   * - `message` is sanitized to strip sensitive information.
-   * - `details` are only included in non-production environments.
-   * - `requestId` is included when available for correlation.
+   * Format the error response according to the standard structure
    */
-  private static formatResponse(context: ExtendedErrorContext): StandardErrorResponse {
+  private static formatResponse(context: ErrorContext): StandardErrorResponse {
     const config = getEnvironmentConfig();
-    const includeDetails = config.includeDetails && !config.isProduction;
-
-    const response: StandardErrorEnvelope = {
+    const response: StandardErrorResponse = {
       error: context.errorType,
-      code: context.errorType,
     };
 
     // Add message if available
@@ -381,23 +300,18 @@ export class ErrorHandler {
       response.message = this.sanitizeMessage(context.message);
     }
 
-    // Add details only in non-production
-    if (includeDetails && context.details) {
+    // Add details only in development
+    if (config.includeDetails && context.details) {
       response.details = this.sanitizeDetails(context.details);
-    } else if (includeDetails && context.stack) {
+    } else if (config.includeDetails && context.stack) {
       response.details = { stack: context.stack };
     }
 
-    // Add request correlation id when available
-    if (context.requestId) {
-      response.requestId = context.requestId;
-    }
-
-    return response as StandardErrorResponse;
+    return response;
   }
 
   /**
-   * Sanitize error messages to remove sensitive information.
+   * Sanitize error messages to remove sensitive information
    */
   private static sanitizeMessage(message: string): string {
     // Remove file paths
@@ -414,7 +328,7 @@ export class ErrorHandler {
   }
 
   /**
-   * Sanitize details object to remove sensitive information.
+   * Sanitize details object to remove sensitive information
    */
   private static sanitizeDetails(details: unknown): unknown {
     if (typeof details === 'string') {
@@ -444,7 +358,7 @@ export class ErrorHandler {
   }
 
   /**
-   * Check if a key contains sensitive information.
+   * Check if a key contains sensitive information
    */
   private static isSensitiveKey(key: string): boolean {
     const sensitiveKeys = [
@@ -469,9 +383,8 @@ export class ErrorHandler {
 
 /**
  * Wraps a Next.js route handler so any thrown error (ApiError or otherwise)
- * is converted to the standard { error, code, message?, details?, requestId? }
- * response shape via ErrorHandler, instead of every route repeating its own
- * try/catch.
+ * is converted to the standard { error, message?, details? } response shape
+ * via ErrorHandler, instead of every route repeating its own try/catch.
  *
  * Usage:
  *   export const GET = withApiErrorHandling(async (request) => { ... });

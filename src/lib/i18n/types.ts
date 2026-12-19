@@ -10,6 +10,15 @@ export type Language = 'en' | 'es' | 'fr' | 'zh' | 'ar' | 'pt' | 'sw';
  * See: #1450
  */
 export interface TranslationKeys {
+  /** Bank account entry strings used by BankAccountInput. */
+  bank?: {
+    field: {
+      account: { label: string; placeholder: string };
+      routing: { label: string; placeholder: string };
+      iban: { label: string; placeholder: string };
+    };
+    mode: { local: string; us: string; iban: string };
+  };
   common: {
     loading: string;
     cancel: string;

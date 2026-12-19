@@ -10,7 +10,7 @@ const { handleWebhook, nonceKeys, query } = vi.hoisted(() => ({
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), warn: vi.fn() } }));
 vi.mock('@/lib/db/client', () => ({ pool: { query } }));
 vi.mock('@/lib/onramp', () => ({
-  onrampProviderRegistry: { getProvider: (name: string) => name === 'moonpay' ? {} : undefined },
+  onrampProviderRegistry: { getProvider: (name: string) => (name === 'moonpay' ? {} : undefined) },
 }));
 vi.mock('@/lib/di', () => ({
   globalContainer: { resolve: vi.fn().mockResolvedValue({ handleWebhook }) },
@@ -53,7 +53,8 @@ describe('on-ramp provider webhook security (#1631)', () => {
     handleWebhook.mockClear();
     nonceKeys.clear();
     query.mockReset().mockImplementation(async (sql: string, values?: string[]) => {
-      if (sql.startsWith('SELECT')) return { rows: nonceKeys.has(values?.[0] ?? '') ? [{ 1: 1 }] : [] };
+      if (sql.startsWith('SELECT'))
+        return { rows: nonceKeys.has(values?.[0] ?? '') ? [{ 1: 1 }] : [] };
       if (sql.startsWith('INSERT') && values) nonceKeys.add(values[0]);
       return { rows: [] };
     });

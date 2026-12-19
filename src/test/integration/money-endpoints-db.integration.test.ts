@@ -24,14 +24,6 @@ const FIXED_NOW = 1_700_000_000_000;
 // ── Disposable in-memory store ────────────────────────────────────────────────
 // Simulates idempotency_keys and transactions tables without a live Postgres.
 
-type IdempotencyRow = {
-  id: string;
-  key: string;
-  status_code: number;
-  response_body: string;
-  created_at: number;
-};
-
 type TransactionRow = {
   id: string;
   user_address: string;
@@ -44,11 +36,9 @@ type TransactionRow = {
   created_at: number;
 };
 
-let idempotencyStore: Map<string, IdempotencyRow>;
 let transactionStore: Map<string, TransactionRow>;
 
 function resetStores() {
-  idempotencyStore = new Map();
   transactionStore = new Map();
 }
 
@@ -64,11 +54,8 @@ vi.mock('@/lib/db/dal', () => ({ dal: dalMock }));
 // ── Mock idempotency to pass through (tested separately below) ────────────────
 
 vi.mock('@/lib/idempotency', () => ({
-  withIdempotency: async (
-    _req: NextRequest,
-    handler: () => Promise<Response>,
-    _opts?: unknown,
-  ) => handler(),
+  withIdempotency: async (_req: NextRequest, handler: () => Promise<Response>, _opts?: unknown) =>
+    handler(),
 }));
 
 // ── Mock fee calculation ───────────────────────────────────────────────────────
@@ -155,23 +142,31 @@ describe('Money endpoint integration — disposable in-memory DB (#1670)', () =>
     });
 
     // Default: executePayout succeeds
-    executePayoutMock.mockImplementation(async (data: { userAddress: string; amount: string; currency: string; beneficiary: object; feeMethod?: string }) => {
-      const id = `tx-${Math.random().toString(36).slice(2)}`;
-      const tx: TransactionRow = {
-        id,
-        user_address: data.userAddress,
-        amount: data.amount,
-        currency: data.currency,
-        fee_method: data.feeMethod ?? null,
-        total_fee: null,
-        status: 'pending',
-        beneficiary: JSON.stringify(data.beneficiary),
-        created_at: FIXED_NOW,
-      };
-      transactionStore.set(id, tx);
-      await dalMock.save(tx);
-      return { ok: true as const, data: { id, status: 'pending' } };
-    });
+    executePayoutMock.mockImplementation(
+      async (data: {
+        userAddress: string;
+        amount: string;
+        currency: string;
+        beneficiary: object;
+        feeMethod?: string;
+      }) => {
+        const id = `tx-${Math.random().toString(36).slice(2)}`;
+        const tx: TransactionRow = {
+          id,
+          user_address: data.userAddress,
+          amount: data.amount,
+          currency: data.currency,
+          fee_method: data.feeMethod ?? null,
+          total_fee: null,
+          status: 'pending',
+          beneficiary: JSON.stringify(data.beneficiary),
+          created_at: FIXED_NOW,
+        };
+        transactionStore.set(id, tx);
+        await dalMock.save(tx);
+        return { ok: true as const, data: { id, status: 'pending' } };
+      },
+    );
   });
 
   afterEach(() => {
@@ -236,10 +231,7 @@ describe('Money endpoint integration — disposable in-memory DB (#1670)', () =>
       const req1 = payoutReq({ ...VALID_PAYOUT, amount: '50' });
       const req2 = payoutReq({ ...VALID_PAYOUT, amount: '75' });
 
-      const [res1, res2] = await Promise.all([
-        executePayoutPOST(req1),
-        executePayoutPOST(req2),
-      ]);
+      const [res1, res2] = await Promise.all([executePayoutPOST(req1), executePayoutPOST(req2)]);
 
       expect(res1.status).toBe(200);
       expect(res2.status).toBe(200);
@@ -316,7 +308,9 @@ describe('Money endpoint integration — disposable in-memory DB (#1670)', () =>
     });
 
     it('does not leak internal error details in the response body', async () => {
-      executePayoutMock.mockRejectedValueOnce(new Error('internal pg error: password authentication'));
+      executePayoutMock.mockRejectedValueOnce(
+        new Error('internal pg error: password authentication'),
+      );
       const res = await executePayoutPOST(payoutReq(VALID_PAYOUT));
       const body = await res.json();
       expect(JSON.stringify(body)).not.toContain('password authentication');
@@ -327,7 +321,9 @@ describe('Money endpoint integration — disposable in-memory DB (#1670)', () =>
 
   describe('POST /api/offramp/fees', () => {
     it('returns 200 with fee breakdown for a valid request', async () => {
-      const res = await feesPOST(feesReq({ amount: '100', currency: 'NGN', feeMethod: 'stablecoin' }));
+      const res = await feesPOST(
+        feesReq({ amount: '100', currency: 'NGN', feeMethod: 'stablecoin' }),
+      );
       expect(res.status).toBe(200);
       const body = await res.json();
       expect(body).toHaveProperty('totalFee');
@@ -339,12 +335,16 @@ describe('Money endpoint integration — disposable in-memory DB (#1670)', () =>
     });
 
     it('returns 400 when amount is zero', async () => {
-      const res = await feesPOST(feesReq({ amount: '0', currency: 'NGN', feeMethod: 'stablecoin' }));
+      const res = await feesPOST(
+        feesReq({ amount: '0', currency: 'NGN', feeMethod: 'stablecoin' }),
+      );
       expect(res.status).toBe(400);
     });
 
     it('returns 400 when amount is negative', async () => {
-      const res = await feesPOST(feesReq({ amount: '-10', currency: 'NGN', feeMethod: 'stablecoin' }));
+      const res = await feesPOST(
+        feesReq({ amount: '-10', currency: 'NGN', feeMethod: 'stablecoin' }),
+      );
       expect(res.status).toBe(400);
     });
 

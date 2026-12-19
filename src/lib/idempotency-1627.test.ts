@@ -23,7 +23,9 @@ describe('money-moving idempotency (#1627)', () => {
     const response = await withIdempotency(request(), handler, { required: true });
 
     expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error: 'Idempotency-Key header is required for this request' });
+    expect(await response.json()).toEqual({
+      error: 'Idempotency-Key header is required for this request',
+    });
     expect(handler).not.toHaveBeenCalled();
     expect(connect).not.toHaveBeenCalled();
   });
@@ -31,18 +33,22 @@ describe('money-moving idempotency (#1627)', () => {
   it('does not submit a retry while the first request is still processing', async () => {
     const clientQuery = vi.fn().mockImplementation(async (sql: string) => {
       if (sql.includes('FROM idempotency_keys')) {
-        return { rows: [{
-          idempotency_key: 'same-key',
-          method: 'POST',
-          path,
-          request_hash: buildRequestHash('POST', path, JSON.stringify({ amount: '10.00' })),
-          status: 'processing',
-          status_code: null,
-          response_body: null,
-          response_headers: null,
-          locked_until: Date.now() + 60_000,
-          expires_at: Date.now() + 60_000,
-        }] };
+        return {
+          rows: [
+            {
+              idempotency_key: 'same-key',
+              method: 'POST',
+              path,
+              request_hash: buildRequestHash('POST', path, JSON.stringify({ amount: '10.00' })),
+              status: 'processing',
+              status_code: null,
+              response_body: null,
+              response_headers: null,
+              locked_until: Date.now() + 60_000,
+              expires_at: Date.now() + 60_000,
+            },
+          ],
+        };
       }
       return { rows: [] };
     });

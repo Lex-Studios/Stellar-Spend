@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { Language } from './types';
 import { I18n } from './i18n';
+import { translate } from './messages';
 
 const STORAGE_KEY = 'stellar_language';
 const SUPPORTED: Language[] = ['en', 'es', 'fr', 'zh', 'ar', 'pt', 'sw'];
@@ -113,3 +114,22 @@ export function useI18n(): I18nContextType {
   if (!context) throw new Error('useI18n must be used within I18nProvider');
   return context;
 }
+
+/**
+ * Returns a translate function scoped to an optional namespace.
+ *
+ * Works with or without an `I18nProvider`: inside a provider the active
+ * language is used; outside one the bundled English catalog is used. Keys are
+ * resolved as `namespace.key` when a namespace is given.
+ */
+export function useTranslations(namespace?: string): (key: string) => string {
+  const context = useContext(I18nContext);
+  return (key: string) => {
+    const fullKey = namespace ? `${namespace}.${key}` : key;
+    const fromContext = context?.t(fullKey);
+    if (fromContext && fromContext !== fullKey) return fromContext;
+    return translate(fullKey);
+  };
+}
+
+export const useTranslation = useTranslations;

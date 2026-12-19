@@ -19,9 +19,7 @@ vi.mock('@allbridge/bridge-core-sdk', () => {
     },
     BAS: {
       chainId: 'BAS',
-      tokens: [
-        { symbol: 'USDC', name: 'USD Coin', decimals: 6, tokenAddress: '0xabc' },
-      ],
+      tokens: [{ symbol: 'USDC', name: 'USD Coin', decimals: 6, tokenAddress: '0xabc' }],
     },
   };
 
@@ -186,8 +184,10 @@ describe('invalidateSdkCache', () => {
     await getCachedChainDetailsMap(sdk2);
 
     // chainDetailsMap was called once for the original sdk and once for sdk2.
-    expect(mockSdk.chainDetailsMap.mock.calls.length + 
-      (sdk2 as unknown as { chainDetailsMap: ReturnType<typeof vi.fn> }).chainDetailsMap.mock.calls.length
+    expect(
+      mockSdk.chainDetailsMap.mock.calls.length +
+        (sdk2 as unknown as { chainDetailsMap: ReturnType<typeof vi.fn> }).chainDetailsMap.mock
+          .calls.length,
     ).toBeGreaterThanOrEqual(2);
   });
 });

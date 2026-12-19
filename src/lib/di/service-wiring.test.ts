@@ -13,8 +13,12 @@ describe('service dependency wiring', () => {
     }));
     container.registerOverride('TransactionRepository', mockRepository);
 
-    const first = container.resolveSync<{ repository: typeof mockRepository }>('TransactionService');
-    const second = container.resolveSync<{ repository: typeof mockRepository }>('TransactionService');
+    const first = container.resolveSync<{ repository: typeof mockRepository }>(
+      'TransactionService',
+    );
+    const second = container.resolveSync<{ repository: typeof mockRepository }>(
+      'TransactionService',
+    );
 
     expect(first.repository).toBe(mockRepository);
     expect(second).toBe(first);

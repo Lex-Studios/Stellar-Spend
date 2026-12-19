@@ -3,10 +3,24 @@
 import { useState, useCallback } from 'react';
 import { cn } from '@/lib/cn';
 import { useTranslations } from '@/lib/i18n';
-import { validateBankField, type BankFieldType, type ValidationResult } from '@/lib/validation';
+import {
+  validateBankField,
+  type BankFieldType as ValidatorFieldType,
+  type ValidationResult,
+} from '@/lib/validation';
+
+/** Field kinds rendered by BankField. */
+export type BankFieldKind = 'account' | 'routing' | 'iban';
+
+/** Maps a rendered field kind to the validator's field type. */
+const VALIDATOR_TYPE: Record<BankFieldKind, ValidatorFieldType> = {
+  account: 'accountNumber',
+  routing: 'routingNumber',
+  iban: 'iban',
+};
 
 interface BankFieldProps {
-  type: BankFieldType;
+  type: BankFieldKind;
   value: string;
   onChange: (value: string) => void;
   label?: string;
@@ -14,19 +28,19 @@ interface BankFieldProps {
   disabled?: boolean;
 }
 
-const MAX_LENGTHS: Record<BankFieldType, number> = {
+const MAX_LENGTHS: Record<BankFieldKind, number> = {
   account: 20,
   routing: 9,
   iban: 34,
 };
 
-const LABEL_KEYS: Record<BankFieldType, string> = {
+const LABEL_KEYS: Record<BankFieldKind, string> = {
   account: 'bank.field.account.label',
   routing: 'bank.field.routing.label',
   iban: 'bank.field.iban.label',
 };
 
-const PLACEHOLDER_KEYS: Record<BankFieldType, string> = {
+const PLACEHOLDER_KEYS: Record<BankFieldKind, string> = {
   account: 'bank.field.account.placeholder',
   routing: 'bank.field.routing.placeholder',
   iban: 'bank.field.iban.placeholder',
@@ -42,14 +56,14 @@ export function BankField({ type, value, onChange, label, placeholder, disabled 
   const handleChange = useCallback(
     (raw: string) => {
       onChange(raw);
-      if (touched) setResult(validateBankField(type, raw));
+      if (touched) setResult(validateBankField(VALIDATOR_TYPE[type], raw));
     },
     [type, touched, onChange],
   );
 
   const handleBlur = useCallback(() => {
     setTouched(true);
-    setResult(validateBankField(type, value));
+    setResult(validateBankField(VALIDATOR_TYPE[type], value));
   }, [type, value]);
 
   const showError = touched && !result.valid;
