@@ -159,9 +159,9 @@ export default [
         { selector: 'function', format: ['camelCase', 'PascalCase'] },
         { selector: 'typeLike', format: ['PascalCase'] },
       ],
-      // Floating promises (unawaited async calls) hide errors silently.
-      // Prefix with `void` to explicitly opt out: `void somePromise()`.
-      '@typescript-eslint/no-floating-promises': 'error',
+      // no-floating-promises is a typed rule. It is enabled only for application
+      // source that has type information (see the typed-lint block below), so
+      // other files do not crash ESLint with "requires type information".
       // Empty catch blocks swallow errors with no trace.
       // At minimum log the caught error or rethrow it.
       // Prefix the catch parameter with _ to suppress when intentional:
@@ -172,7 +172,7 @@ export default [
       // These rules surface overly complex or long functions that are hard to
       // test and maintain. Set to 'warn' so the --max-warnings 50 budget is not
       // exceeded; refactor flagged functions to bring the count down over time.
-      'complexity': ['warn', 15],
+      complexity: ['warn', 15],
       'max-lines-per-function': ['warn', { max: 120, skipComments: true, IIFEs: true }],
       'max-depth': ['warn', 4],
       'max-nested-callbacks': ['warn', 3],
@@ -266,6 +266,34 @@ export default [
           ],
         },
       ],
+    },
+  },
+
+  // ---------------------------------------------------------------------------
+  // Typed linting (#1695-adjacent lint fix)
+  //
+  // Floating promises (unawaited async calls) hide errors silently. Prefix with
+  // `void` to opt out explicitly: `void somePromise()`. This rule needs type
+  // information, which only exists for files covered by tsconfig.json. Tests,
+  // root config files and packages are excluded, so the rule is not enabled
+  // there and it cannot crash those files.
+  // ---------------------------------------------------------------------------
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [
+      'src/**/*.test.{ts,tsx}',
+      'src/**/*.spec.{ts,tsx}',
+      'src/test/**',
+      'src/**/__tests__/**',
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: './tsconfig.json',
+        tsconfigRootDir: resolve(__dirname),
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
     },
   },
 
