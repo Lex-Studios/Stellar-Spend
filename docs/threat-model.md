@@ -128,17 +128,17 @@ user's own wallet key management.
 
 ### 5.2 Smart Contracts (Soroban)
 
-| ID   | Threat                                 | STRIDE         | Severity | Mitigation                                                        | Status              |
-| ---- | -------------------------------------- | -------------- | -------- | ----------------------------------------------------------------- | ------------------- |
-| C-01 | Unauthorized escrow release            | Spoofing / EoP | Critical | `settlement_auth.require_auth()` before state change              | ✅ Implemented      |
-| C-02 | Double-release / double-refund         | Tampering      | Critical | Boolean guards (`released`, `refunded`) checked first             | ✅ Implemented      |
-| C-03 | Fund lock via missing timeout          | DoS            | High     | `can_refund` available to depositor after `timeout_ledger`        | ✅ Implemented      |
-| C-04 | Reentrancy during release              | Tampering      | High     | Soroban execution model is atomic; no mid-function external calls | ✅ By platform      |
-| C-05 | Upgrade to malicious WASM              | Tampering      | Critical | Multi-sig required for upgrade authority                          | ✅ Addressed (#629) |
-| C-06 | Integer overflow on amount             | Tampering      | High     | `i128` arithmetic; `amount > 0` validated                         | ✅ Implemented      |
-| C-07 | Front-running on escrow release timing | Tampering      | Medium   | Settlement address is fixed at deposit time                       | ✅ By design        |
-| C-08 | Fee manager manipulation               | Tampering      | High     | Fee rates controlled by admin multi-sig                           | ✅ Addressed (#629) |
-| C-09 | Dispute resolved by arbitrary address (privilege escalation) | EoP | Critical | `authorize_resolver` now checks resolver equals stored admin | ✅ Fixed (#1659) |
+| ID   | Threat                                                       | STRIDE         | Severity | Mitigation                                                        | Status              |
+| ---- | ------------------------------------------------------------ | -------------- | -------- | ----------------------------------------------------------------- | ------------------- |
+| C-01 | Unauthorized escrow release                                  | Spoofing / EoP | Critical | `settlement_auth.require_auth()` before state change              | ✅ Implemented      |
+| C-02 | Double-release / double-refund                               | Tampering      | Critical | Boolean guards (`released`, `refunded`) checked first             | ✅ Implemented      |
+| C-03 | Fund lock via missing timeout                                | DoS            | High     | `can_refund` available to depositor after `timeout_ledger`        | ✅ Implemented      |
+| C-04 | Reentrancy during release                                    | Tampering      | High     | Soroban execution model is atomic; no mid-function external calls | ✅ By platform      |
+| C-05 | Upgrade to malicious WASM                                    | Tampering      | Critical | Multi-sig required for upgrade authority                          | ✅ Addressed (#629) |
+| C-06 | Integer overflow on amount                                   | Tampering      | High     | `i128` arithmetic; `amount > 0` validated                         | ✅ Implemented      |
+| C-07 | Front-running on escrow release timing                       | Tampering      | Medium   | Settlement address is fixed at deposit time                       | ✅ By design        |
+| C-08 | Fee manager manipulation                                     | Tampering      | High     | Fee rates controlled by admin multi-sig                           | ✅ Addressed (#629) |
+| C-09 | Dispute resolved by arbitrary address (privilege escalation) | EoP            | Critical | `authorize_resolver` now checks resolver equals stored admin      | ✅ Fixed (#1659)    |
 
 ### 5.3 Frontend / Wallet
 

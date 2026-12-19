@@ -52,6 +52,11 @@ paths = [
   '''^src/lib/onramp/adapters/moonpay-adapter\.test\.ts$''',
 ]
 regexes = [
+  # Documentation and test placeholder values (sequential sample strings such
+  # as abc123def456, a1b2c3d4e5f6, test-api-key-12345, pk_test_abc123, and an
+  # all-zero Stellar seed). Kept as value patterns, not whole-file exemptions,
+  # so real secrets in those files are still detected.
+  '''abc123def456|a1b2c3d4e5f6|abc123-attempt|test-api-key-12345|pk_test_abc123|sk_live_abc123|ssp_live_a1b2c3d4e5f6|seed0{10,}''',
   # Placeholder markers (your_, REPLACE_, CHANGE_, INSERT_, ENTER_, FILL_).
   '''(your_|YOUR_|REPLACE_|replace_|CHANGE_|change_|INSERT_|insert_|ENTER_|enter_)[a-zA-Z0-9_]*''',
   # Prefixed dummy values (test_, example_, sample_, dummy_, fake_, mock_).

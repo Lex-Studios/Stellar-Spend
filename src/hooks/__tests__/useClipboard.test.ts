@@ -96,19 +96,31 @@ describe('useClipboard', () => {
   it('clears the previous reset timer when a second copy succeeds', async () => {
     const { result } = renderHook(() => useClipboard(1000));
 
-    await act(async () => { await result.current.copy('first'); });
-    act(() => { vi.advanceTimersByTime(600); });
-    await act(async () => { await result.current.copy('second'); });
+    await act(async () => {
+      await result.current.copy('first');
+    });
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    await act(async () => {
+      await result.current.copy('second');
+    });
 
-    act(() => { vi.advanceTimersByTime(400); });
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
     expect(result.current.isCopied).toBe(true);
-    act(() => { vi.advanceTimersByTime(600); });
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
     expect(result.current.isCopied).toBe(false);
   });
 
   it('clears the pending reset timer on unmount', async () => {
     const { result, unmount } = renderHook(() => useClipboard(1000));
-    await act(async () => { await result.current.copy('text'); });
+    await act(async () => {
+      await result.current.copy('text');
+    });
 
     expect(vi.getTimerCount()).toBe(1);
     unmount();
@@ -117,12 +129,20 @@ describe('useClipboard', () => {
 
   it('does not schedule a reset after an in-flight copy resolves following unmount', async () => {
     let resolveWrite!: () => void;
-    mockWriteText.mockImplementationOnce(() => new Promise<void>((resolve) => { resolveWrite = resolve; }));
+    mockWriteText.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveWrite = resolve;
+        }),
+    );
     const { result, unmount } = renderHook(() => useClipboard());
     const copy = result.current.copy('text');
 
     unmount();
-    await act(async () => { resolveWrite(); await copy; });
+    await act(async () => {
+      resolveWrite();
+      await copy;
+    });
     expect(vi.getTimerCount()).toBe(0);
   });
 });

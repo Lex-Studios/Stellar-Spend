@@ -104,6 +104,10 @@ export default [
         ecmaFeatures: {
           jsx: true,
         },
+        // Type-aware rules (e.g. no-floating-promises) need a TypeScript
+        // project covering every linted file; without it ESLint crashes.
+        project: './tsconfig.eslint.json',
+        tsconfigRootDir: resolve(__dirname),
       },
     },
     plugins: {

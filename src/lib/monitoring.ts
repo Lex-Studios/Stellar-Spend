@@ -115,36 +115,3 @@ export function createTracingSDK(): NodeSDK {
 
   return sdk;
 }
-
-/**
- * Initialize tracing with sampling configuration
- */
-export function initializeTracing(): NodeSDK | undefined {
-  // Skip tracing if disabled
-  if (process.env.OTEL_DISABLED === 'true') {
-    logger.info('tracing.disabled');
-    return undefined;
-  }
-
-  try {
-    const sdk = createTracingSDK();
-    sdk.start();
-    logger.info('tracing.initialized');
-    return sdk;
-  } catch (error) {
-    logger.error('tracing.init_failed', {}, error);
-    return undefined;
-  }
-}
-
-/**
- * Gracefully shutdown the tracing SDK
- */
-export async function shutdownTracing(sdk: NodeSDK): Promise<void> {
-  try {
-    await sdk.shutdown();
-    logger.info('tracing.shutdown');
-  } catch (error) {
-    logger.error('tracing.shutdown_failed', {}, error);
-  }
-}

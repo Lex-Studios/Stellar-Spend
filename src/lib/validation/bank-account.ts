@@ -46,15 +46,6 @@ export function getCountryValidator(countryCode: string): CountryValidator | und
   return countryValidators[countryCode.toUpperCase()];
 }
 
-/**
- * Clear all registered country validators. Primarily useful for tests.
- */
-export function clearCountryValidators(): void {
-  for (const key of Object.keys(countryValidators)) {
-    delete countryValidators[key];
-  }
-}
-
 function ok(): ValidationResult {
   return { valid: true };
 }

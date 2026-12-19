@@ -29,60 +29,6 @@ export interface ApiRequestConfig {
   cache?: RequestCache;
 }
 
-/** Global client defaults applied to every request unless overridden. */
-export interface ApiClientDefaults {
-  baseUrl?: string;
-  headers?: Record<string, string>;
-}
-
-let clientDefaults: ApiClientDefaults = {};
-
-/**
- * Configure global defaults (base URL and default headers) for the API client.
- * Passing a partial object merges with the current defaults.
- */
-export function configureApiClient(defaults: ApiClientDefaults): void {
-  clientDefaults = {
-    ...clientDefaults,
-    ...defaults,
-    headers: {
-      ...clientDefaults.headers,
-      ...defaults.headers,
-    },
-  };
-}
-
-/** Reset global defaults — primarily useful for tests. */
-export function resetApiClient(): void {
-  clientDefaults = {};
-}
-
-/**
- * Pull a human-readable message out of an untrusted error response body.
- * Accepts `{ error: "msg" }`, `{ error: { message: "msg" } }`, or a bare string.
- */
-function extractErrorMessage(body: unknown): string | null {
-  if (typeof body === 'string') return body || null;
-  if (typeof body !== 'object' || body === null || !('error' in body)) return null;
-  const err: unknown = body.error;
-  if (typeof err === 'string') return err || null;
-  if (typeof err === 'object' && err !== null && 'message' in err) {
-    const message: unknown = err.message;
-    if (typeof message === 'string' && message) return message;
-  }
-  return null;
-}
-
-/** Resolve a possibly-relative URL against the configured base URL. */
-function resolveUrl(url: string): string {
-  const baseUrl = clientDefaults.baseUrl;
-  if (!baseUrl) return url;
-  if (/^https?:\/\//i.test(url)) return url;
-  const trimmedBase = baseUrl.replace(/\/+$/, '');
-  const trimmedPath = url.startsWith('/') ? url : `/${url}`;
-  return `${trimmedBase}${trimmedPath}`;
-}
-
 /**
  * Normalize API errors into a consistent shape
  */
@@ -143,17 +89,13 @@ async function parseJsonResponse(response: JsonParsable): Promise<unknown> {
  * const user = await apiRequest<User>('/api/users/123', { method: 'GET' });
  * const created = await apiPost<User>('/api/users', { name: 'John' });
  */
-export async function apiRequest<T = unknown>(
-  url: string,
-  config: ApiRequestConfig = {},
-): Promise<T> {
+async function apiRequest<T = unknown>(url: string, config: ApiRequestConfig = {}): Promise<T> {
   const { method = 'GET', headers = {}, body, timeout = 30000, credentials, cache } = config;
 
   const fetchInit: RequestInit = {
     method,
     headers: {
       'Content-Type': 'application/json',
-      ...clientDefaults.headers,
       ...headers,
     },
   };
@@ -174,7 +116,7 @@ export async function apiRequest<T = unknown>(
     const abortController = new AbortController();
     const timeoutId = setTimeout(() => abortController.abort(), timeout);
 
-    const response = await fetch(resolveUrl(url), {
+    const response = await fetch(url, {
       ...fetchInit,
       signal: abortController.signal,
     });
@@ -184,8 +126,12 @@ export async function apiRequest<T = unknown>(
     const responseBody = await parseJsonResponse(response);
 
     if (!response.ok) {
+      const errorBody = responseBody as { error?: { message?: string } | string } | null;
       const errorMessage =
-        extractErrorMessage(responseBody) ?? `Request failed with status ${response.status}`;
+        (typeof errorBody?.error === 'object' ? errorBody.error.message : undefined) ||
+        (typeof errorBody?.error === 'string' ? errorBody.error : undefined) ||
+        (typeof responseBody === 'string' ? responseBody : null) ||
+        `Request failed with status ${response.status}`;
 
       throw new ApiErrorClass(errorMessage, response.status, responseBody);
     }
@@ -237,23 +183,3 @@ export async function apiPut<T = unknown>(
 export async function apiDelete<T = unknown>(url: string, config?: ApiRequestConfig): Promise<T> {
   return apiRequest<T>(url, { ...config, method: 'DELETE' });
 }
-
-/**
- * Namespaced entry point for the typed API client.
- *
- * const flags = await apiClient.get<FeatureFlags>('/api/admin/feature-flags');
- * await apiClient.post('/api/v1/sync/settings', { wallet, syncEnabled: true });
- */
-const apiClient = {
-  request: apiRequest,
-  get: apiGet,
-  post: apiPost,
-  patch: apiPatch,
-  put: apiPut,
-  delete: apiDelete,
-  configure: configureApiClient,
-  reset: resetApiClient,
-};
-
-export { apiClient };
-export default apiClient;

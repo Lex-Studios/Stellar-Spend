@@ -1,3 +1,4 @@
+import type { Meta, StoryObj } from '@storybook/react';
 import { StatusBadge } from './StatusBadge';
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -6,10 +7,6 @@ const meta: Meta<typeof StatusBadge> = {
   component: StatusBadge,
   tags: ['autodocs'],
   argTypes: {
-    status: {
-      control: 'select',
-      options: ['pending', 'processing', 'success', 'failed', 'reversed', 'completed'],
-    },
     showIcon: {
       control: 'boolean',
     },
@@ -46,12 +43,6 @@ export const Failed: Story = {
 export const Reversed: Story = {
   args: {
     status: 'reversed',
-  },
-};
-
-export const Completed: Story = {
-  args: {
-    status: 'completed',
   },
 };
 

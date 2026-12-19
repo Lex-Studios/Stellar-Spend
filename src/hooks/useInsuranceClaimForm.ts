@@ -239,5 +239,3 @@ export function useInsuranceClaimForm({
     onSubmit,
   };
 }
-
-export default useInsuranceClaimForm;

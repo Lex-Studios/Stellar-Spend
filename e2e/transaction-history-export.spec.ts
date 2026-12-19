@@ -14,8 +14,12 @@
  *  - Export large datasets (pagination)
  */
 
-import { test, expect, type Download } from '@playwright/test';
-import { injectFreighterStub, mockHorizonAccount, WALLET_ADDRESSES } from './fixtures/wallet-fixtures';
+import { test, expect } from '@playwright/test';
+import {
+  injectFreighterStub,
+  mockHorizonAccount,
+  WALLET_ADDRESSES,
+} from './fixtures/wallet-fixtures';
 import { waitForNetworkIdle } from './helpers/wait';
 import type { Transaction } from '@/lib/transaction-storage';
 
@@ -130,13 +134,13 @@ test.describe('Transaction History and Export', () => {
     if (path) {
       const fs = await import('fs');
       const content = fs.readFileSync(path, 'utf-8');
-      
+
       // Verify CSV headers
       expect(content).toContain('ID');
       expect(content).toContain('Date');
       expect(content).toContain('Amount');
       expect(content).toContain('Currency');
-      
+
       // Verify transaction data
       expect(content).toContain('tx_export_test_001');
       expect(content).toContain('John Doe');
@@ -151,10 +155,10 @@ test.describe('Transaction History and Export', () => {
 
     // Trigger JSON export
     const downloadPromise = page.waitForEvent('download');
-    
+
     // Click export button
     await page.click('[data-testid="export-button"]');
-    
+
     // Select JSON format
     const jsonOption = page.locator('button:has-text("JSON"), [data-testid="export-format-json"]');
     if (await jsonOption.isVisible({ timeout: 1000 }).catch(() => false)) {
@@ -170,12 +174,12 @@ test.describe('Transaction History and Export', () => {
       const fs = await import('fs');
       const content = fs.readFileSync(path, 'utf-8');
       const data = JSON.parse(content);
-      
+
       // Verify JSON structure
       expect(data).toHaveProperty('transactions');
       expect(Array.isArray(data.transactions)).toBe(true);
       expect(data.transactions.length).toBeGreaterThan(0);
-      
+
       // Verify first transaction
       const firstTx = data.transactions[0];
       expect(firstTx).toHaveProperty('id');
@@ -191,11 +195,13 @@ test.describe('Transaction History and Export', () => {
 
     // Trigger XLSX export
     const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
-    
+
     await page.click('[data-testid="export-button"]');
-    
+
     // Select XLSX format
-    const xlsxOption = page.locator('button:has-text("XLSX"), button:has-text("Excel"), [data-testid="export-format-xlsx"]');
+    const xlsxOption = page.locator(
+      'button:has-text("XLSX"), button:has-text("Excel"), [data-testid="export-format-xlsx"]',
+    );
     if (await xlsxOption.isVisible({ timeout: 1000 }).catch(() => false)) {
       await xlsxOption.click();
     }
@@ -206,7 +212,7 @@ test.describe('Transaction History and Export', () => {
     // Verify file was downloaded
     const path = await download.path();
     expect(path).toBeTruthy();
-    
+
     if (path) {
       const fs = await import('fs');
       const stats = fs.statSync(path);
@@ -220,9 +226,9 @@ test.describe('Transaction History and Export', () => {
 
     // PDF export typically opens a new window for printing
     const popupPromise = page.waitForEvent('popup', { timeout: 10000 });
-    
+
     await page.click('[data-testid="export-button"]');
-    
+
     // Select PDF format
     const pdfOption = page.locator('button:has-text("PDF"), [data-testid="export-format-pdf"]');
     if (await pdfOption.isVisible({ timeout: 1000 }).catch(() => false)) {
@@ -232,12 +238,12 @@ test.describe('Transaction History and Export', () => {
     // Verify print window opened
     const popup = await popupPromise;
     await popup.waitForLoadState('load', { timeout: 5000 });
-    
+
     // Verify PDF content in print preview
     const content = await popup.content();
     expect(content).toContain('Transaction History');
     expect(content).toContain('John Doe');
-    
+
     await popup.close();
   });
 
@@ -264,7 +270,7 @@ test.describe('Transaction History and Export', () => {
     // Export filtered data
     const downloadPromise = page.waitForEvent('download');
     await page.click('[data-testid="export-button"]');
-    
+
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toMatch(/transactions/i);
   });
@@ -289,14 +295,14 @@ test.describe('Transaction History and Export', () => {
     if (await exportButton.isVisible({ timeout: 2000 }).catch(() => false)) {
       const downloadPromise = page.waitForEvent('download');
       await exportButton.click();
-      
+
       const download = await downloadPromise;
       const path = await download.path();
-      
+
       if (path) {
         const fs = await import('fs');
         const content = fs.readFileSync(path, 'utf-8');
-        
+
         // Empty CSV should still have headers
         expect(content).toContain('ID');
         expect(content).toContain('Date');
@@ -308,7 +314,7 @@ test.describe('Transaction History and Export', () => {
     // Generate large dataset (100 transactions)
     const largeDataset: Transaction[] = Array.from({ length: 100 }, (_, i) => ({
       id: `tx_large_${i}`,
-      timestamp: Date.now() - (i * 3600_000), // Each hour back
+      timestamp: Date.now() - i * 3600_000, // Each hour back
       userAddress: WALLET_ADDRESSES.freighter,
       amount: String((i + 1) * 10),
       currency: i % 2 === 0 ? 'NGN' : 'KES',
@@ -331,14 +337,14 @@ test.describe('Transaction History and Export', () => {
     // Export large dataset
     const downloadPromise = page.waitForEvent('download', { timeout: 20000 });
     await page.click('[data-testid="export-button"]');
-    
+
     const download = await downloadPromise;
     const path = await download.path();
-    
+
     if (path) {
       const fs = await import('fs');
       const stats = fs.statSync(path);
-      
+
       // Verify file is not empty and has reasonable size
       expect(stats.size).toBeGreaterThan(1000); // At least 1KB for 100 transactions
     }
@@ -351,33 +357,34 @@ test.describe('Transaction History and Export', () => {
 
     // Test all export formats sequentially
     const formats = ['csv', 'json', 'xlsx', 'pdf'];
-    
-    for (const format of formats.slice(0, 2)) { // Test CSV and JSON in this test
+
+    for (const format of formats.slice(0, 2)) {
+      // Test CSV and JSON in this test
       const exportButton = page.locator('[data-testid="export-button"]');
-      
+
       if (format === 'pdf') {
         const popupPromise = page.waitForEvent('popup', { timeout: 5000 });
         await exportButton.click();
-        
+
         const formatOption = page.locator(`[data-testid="export-format-${format}"]`);
         if (await formatOption.isVisible({ timeout: 1000 }).catch(() => false)) {
           await formatOption.click();
         }
-        
+
         const popup = await popupPromise;
         await popup.close();
       } else {
         const downloadPromise = page.waitForEvent('download');
         await exportButton.click();
-        
+
         const formatOption = page.locator(`[data-testid="export-format-${format}"]`);
         if (await formatOption.isVisible({ timeout: 1000 }).catch(() => false)) {
           await formatOption.click();
         }
-        
+
         await downloadPromise;
       }
-      
+
       await page.waitForTimeout(500); // Small delay between exports
     }
   });

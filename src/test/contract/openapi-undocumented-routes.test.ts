@@ -60,12 +60,14 @@ function discoverRouteFiles(dir: string): string[] {
  *   src/app/api/api-keys/[id]/route.ts  →  /api/api-keys/{id}
  */
 function routeFileToPath(file: string): string {
-  return file
-    .replace(/^src\/app/, '')         // strip src/app prefix
-    .replace(/\/route\.ts$/, '')      // strip /route.ts suffix
-    .replace(/\[([^\]]+)\]/g, '{$1}') // [id] → {id}
-    .replace(/\[\.\.\.([^\]]+)\]/g, '{$1}*') // [...slug] → {slug*}
-    || '/';
+  return (
+    file
+      .replace(/^src\/app/, '') // strip src/app prefix
+      .replace(/\/route\.ts$/, '') // strip /route.ts suffix
+      .replace(/\[([^\]]+)\]/g, '{$1}') // [id] → {id}
+      .replace(/\[\.\.\.([^\]]+)\]/g, '{$1}*') || // [...slug] → {slug*}
+    '/'
+  );
 }
 
 // ── Documented paths from the spec ────────────────────────────────────────────
@@ -91,7 +93,6 @@ function resolveRef(doc: OpenAPIDoc, ref: string): any {
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 describe('Issue #1671 — OpenAPI undocumented route detection', () => {
-
   // ── 1. Every documented path is structurally valid ───────────────────────
 
   describe('documented path sanity', () => {
@@ -146,7 +147,10 @@ describe('Issue #1671 — OpenAPI undocumented route detection', () => {
         ['src/app/api/offramp/quote/route.ts', '/api/offramp/quote'],
         ['src/app/api/api-keys/route.ts', '/api/api-keys'],
         ['src/app/api/api-keys/[id]/route.ts', '/api/api-keys/{id}'],
-        ['src/app/api/offramp/bridge/tx-status/[hash]/route.ts', '/api/offramp/bridge/tx-status/{hash}'],
+        [
+          'src/app/api/offramp/bridge/tx-status/[hash]/route.ts',
+          '/api/offramp/bridge/tx-status/{hash}',
+        ],
       ];
       for (const [file, expected] of cases) {
         expect(routeFileToPath(file)).toBe(expected);
@@ -246,7 +250,9 @@ describe('Issue #1671 — OpenAPI undocumented route detection', () => {
             if (!response?.content?.['application/json']) continue;
             const jsonContent = response.content['application/json'];
             if (!(jsonContent as { schema?: unknown }).schema) {
-              missingSchema.push(`${method.toUpperCase()} ${urlPath} → ${statusCode} response has no schema`);
+              missingSchema.push(
+                `${method.toUpperCase()} ${urlPath} → ${statusCode} response has no schema`,
+              );
             }
           }
         }
@@ -300,13 +306,17 @@ describe('Issue #1671 — OpenAPI undocumented route detection', () => {
         for (const [method, operation] of Object.entries(pathItem)) {
           if (['parameters', 'summary', 'description', 'servers'].includes(method)) continue;
           const op = operation as {
-            responses?: Record<string, { content?: Record<string, { schema?: { $ref?: string } }> }>;
+            responses?: Record<
+              string,
+              { content?: Record<string, { schema?: { $ref?: string } }> }
+            >;
           };
           if (!op.responses) continue;
           for (const [statusCode, response] of Object.entries(op.responses)) {
             if (!statusCode.match(/^4\d\d$/)) continue;
             if (!response?.content?.['application/json']) continue;
-            const schema = (response.content['application/json'] as { schema?: { $ref?: string } }).schema;
+            const schema = (response.content['application/json'] as { schema?: { $ref?: string } })
+              .schema;
             if (!schema) continue;
             if (schema.$ref) {
               const refName = schema.$ref.split('/').pop() ?? '';
@@ -325,9 +335,12 @@ describe('Issue #1671 — OpenAPI undocumented route detection', () => {
 
   describe('security scheme completeness', () => {
     it('the spec defines ApiKeyHeader and BearerAuth security schemes', () => {
-      const schemes = (openapiDoc as unknown as {
-        components?: { securitySchemes?: Record<string, unknown> };
-      }).components?.securitySchemes ?? {};
+      const schemes =
+        (
+          openapiDoc as unknown as {
+            components?: { securitySchemes?: Record<string, unknown> };
+          }
+        ).components?.securitySchemes ?? {};
       expect(schemes).toHaveProperty('ApiKeyHeader');
       expect(schemes).toHaveProperty('BearerAuth');
     });

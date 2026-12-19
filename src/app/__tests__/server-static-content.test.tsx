@@ -4,10 +4,17 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/dynamic', () => ({
-  default: () => function DashboardStub() { return <section aria-label="Dashboard">Dashboard</section>; },
+  default: () =>
+    function DashboardStub() {
+      return <section aria-label="Dashboard">Dashboard</section>;
+    },
 }));
 vi.mock('@/components/Hero', () => ({
-  default: () => <section aria-label="Hero"><h1>Stellar Spend</h1></section>,
+  default: () => (
+    <section aria-label="Hero">
+      <h1>Stellar Spend</h1>
+    </section>
+  ),
 }));
 vi.mock('@/components/Features', () => ({
   default: () => <section aria-label="Features">Features</section>,
