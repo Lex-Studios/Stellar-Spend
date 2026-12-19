@@ -17,14 +17,40 @@ interface CacheEntry<T> {
   timestamp: number;
 }
 
-async function getOrSet<T>(
+// Single-flight: concurrent cold misses for the same key share one upstream fetch (#1673).
+const inFlight = new Map<string, Promise<unknown>>();
+
+function getOrSet<T>(
+  key: string,
+  ttl: number,
+  fetcher: () => Promise<T>,
+  staleWhileRevalidate?: number,
+): Promise<T> {
+  const pending = inFlight.get(key);
+  if (pending) return pending as Promise<T>;
+
+  const load = loadThrough(key, ttl, fetcher, staleWhileRevalidate).finally(() => {
+    inFlight.delete(key);
+  });
+  inFlight.set(key, load);
+  return load;
+}
+
+async function loadThrough<T>(
   key: string,
   ttl: number,
   fetcher: () => Promise<T>,
   staleWhileRevalidate?: number,
 ): Promise<T> {
   const client = getCacheClient();
-  const cached = await client.get(key);
+
+  // A cache outage must not fail the request: treat unreadable entries as misses (#1673).
+  let cached: string | null = null;
+  try {
+    cached = await client.get(key);
+  } catch (err) {
+    logger.warn(`[cache] Read failed for ${key}; falling back to upstream`, {}, err);
+  }
 
   if (cached !== null) {
     try {
@@ -59,7 +85,12 @@ async function getOrSet<T>(
   metrics.misses++;
   const value = await fetcher();
   const entry: CacheEntry<T> = { value, timestamp: Date.now() };
-  await client.set(key, JSON.stringify(entry), ttl + (staleWhileRevalidate || 0));
+  try {
+    await client.set(key, JSON.stringify(entry), ttl + (staleWhileRevalidate || 0));
+  } catch (err) {
+    // The value is still good; it just will not be cached for the next caller.
+    logger.warn(`[cache] Write failed for ${key}; serving uncached value`, {}, err);
+  }
   return value;
 }
 

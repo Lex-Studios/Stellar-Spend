@@ -1,6 +1,7 @@
 'use client';
 
 import { logger } from '@/lib/logger';
+import { startPolling } from '@/lib/polling/interval';
 import { useEffect, useState, useCallback } from 'react';
 import type { Transaction } from './transaction-storage';
 import { syncTransactionHistory, getSyncStatus } from './transaction-sync-client';
@@ -80,8 +81,8 @@ export function useBackgroundSync() {
       updateSyncStatus();
 
       // Update sync status every 5 seconds
-      const interval = setInterval(updateSyncStatus, 5000);
-      return () => clearInterval(interval);
+      const stopPolling = startPolling(updateSyncStatus, 5000);
+      return () => stopPolling();
     }
   }, [loadFailedTransactions, updateSyncStatus]);
 
