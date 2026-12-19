@@ -49,6 +49,9 @@
     ],
     "*.{json,md,css,scss,yml,yaml,html}": [
       "prettier --write"
+    ],
+    "contracts/**/*.rs": [
+      "rustfmt --edition 2021 --config-path contracts/rustfmt.toml"
     ]
   },
   "dependencies": {

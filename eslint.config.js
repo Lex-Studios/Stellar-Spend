@@ -93,6 +93,19 @@ export default [
   {
     ignores: ['.next/**', 'node_modules/**', 'public/sw.js'],
   },
+  // Type-aware rules (e.g. @typescript-eslint/no-floating-promises) need type
+  // information. Without it ESLint aborts on every linted file. The
+  // dedicated tsconfig.eslint.json also covers test files, which the build
+  // tsconfig excludes.
+  {
+    files: ['**/*.{js,jsx,ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        project: './tsconfig.eslint.json',
+        tsconfigRootDir: __dirname,
+      },
+    },
+  },
   {
     files: ['**/*.{js,jsx,ts,tsx}'],
     languageOptions: {
@@ -172,7 +185,7 @@ export default [
       // These rules surface overly complex or long functions that are hard to
       // test and maintain. Set to 'warn' so the --max-warnings 50 budget is not
       // exceeded; refactor flagged functions to bring the count down over time.
-      'complexity': ['warn', 15],
+      complexity: ['warn', 15],
       'max-lines-per-function': ['warn', { max: 120, skipComments: true, IIFEs: true }],
       'max-depth': ['warn', 4],
       'max-nested-callbacks': ['warn', 3],
