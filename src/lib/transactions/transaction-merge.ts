@@ -119,12 +119,15 @@ function resolveConflict(
   } else {
     // Same timestamp - merge fields, preferring non-empty values
     // This handles metadata like notes, tags, favorites
+    const note = local.note || server.note;
+    const tags = mergeArraysUnique(local.tags, server.tags);
+    const isFavorite = local.isFavorite || server.isFavorite;
     return {
       transaction: {
         ...server,
-        note: local.note || server.note,
-        tags: mergeArraysUnique(local.tags, server.tags),
-        isFavorite: local.isFavorite || server.isFavorite,
+        ...(note !== undefined && { note }),
+        ...(tags !== undefined && { tags }),
+        ...(isFavorite !== undefined && { isFavorite }),
       },
       winner: 'same',
     };
@@ -145,56 +148,4 @@ function mergeArraysUnique<T extends { id: string }>(
   const map = new Map(arr2.map((item) => [item.id, item]));
   arr1.forEach((item) => map.set(item.id, item));
   return Array.from(map.values());
-}
-
-/**
- * Find differences between two transaction sets
- * Useful for identifying what changed during sync
- */
-function findDifferences(
-  local: Transaction[],
-  server: Transaction[],
-): {
-  onlyLocal: Transaction[];
-  onlyServer: Transaction[];
-  modified: Array<{ local: Transaction; server: Transaction }>;
-} {
-  const localMap = new Map(local.map((tx) => [tx.id, tx]));
-  const serverMap = new Map(server.map((tx) => [tx.id, tx]));
-
-  const onlyLocal: Transaction[] = [];
-  const onlyServer: Transaction[] = [];
-  const modified: Array<{ local: Transaction; server: Transaction }> = [];
-
-  for (const [id, localTx] of localMap) {
-    if (!serverMap.has(id)) {
-      onlyLocal.push(localTx);
-    } else {
-      const serverTx = serverMap.get(id)!;
-      if (hasChanged(localTx, serverTx)) {
-        modified.push({ local: localTx, server: serverTx });
-      }
-    }
-  }
-
-  for (const [id, serverTx] of serverMap) {
-    if (!localMap.has(id)) {
-      onlyServer.push(serverTx);
-    }
-  }
-
-  return { onlyLocal, onlyServer, modified };
-}
-
-/**
- * Check if a transaction has changed between versions
- */
-function hasChanged(tx1: Transaction, tx2: Transaction): boolean {
-  // Compare key fields that indicate modification
-  return (
-    tx1.status !== tx2.status ||
-    tx1.note !== tx2.note ||
-    tx1.isFavorite !== tx2.isFavorite ||
-    (tx1.finalizedAt || tx1.timestamp) !== (tx2.finalizedAt || tx2.timestamp)
-  );
 }

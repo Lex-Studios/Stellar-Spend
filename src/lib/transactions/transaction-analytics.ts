@@ -1,5 +1,6 @@
 import { pool } from '@/lib/db';
 import type { Transaction } from './types';
+import { parseAmountOrZero } from './transaction-values';
 
 export interface DailyTransactionReport {
   date: string;
@@ -59,12 +60,6 @@ interface AnalyticsRow {
   total_fee: string | null;
 }
 
-function toNumber(value: string | null | undefined): number {
-  if (!value) return 0;
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
 function toDayKey(timestamp: number): string {
   return new Date(timestamp).toISOString().slice(0, 10);
 }
@@ -82,6 +77,16 @@ function safeRate(numerator: number, denominator: number): number {
 function average(values: number[], digits = 2): number {
   if (values.length === 0) return 0;
   return round(values.reduce((sum, value) => sum + value, 0) / values.length, digits);
+}
+
+/** Direction of the average total fee between the two most recent days. */
+function trendDirection(points: FeeTrendPoint[]): 'up' | 'down' | 'flat' {
+  const latest = points[points.length - 1];
+  const previous = points[points.length - 2];
+  if (!latest || !previous) return 'flat';
+  if (latest.averageTotalFee > previous.averageTotalFee) return 'up';
+  if (latest.averageTotalFee < previous.averageTotalFee) return 'down';
+  return 'flat';
 }
 
 export function buildTransactionAnalyticsReport(
@@ -112,7 +117,7 @@ export function buildTransactionAnalyticsReport(
     const durations = dayRows
       .filter((row) => row.finalized_at !== null && row.finalized_at >= row.timestamp)
       .map((row) => row.finalized_at! - row.timestamp);
-    const totalFees = dayRows.reduce((sum, row) => sum + toNumber(row.total_fee), 0);
+    const totalFees = dayRows.reduce((sum, row) => sum + parseAmountOrZero(row.total_fee), 0);
 
     return {
       date,
@@ -122,44 +127,38 @@ export function buildTransactionAnalyticsReport(
       successRate: safeRate(successfulTransactions, dayRows.length),
       failureRate: safeRate(failedTransactions, dayRows.length),
       averageTransactionTimeMs: average(durations, 0),
-      averageTotalFee: average(dayRows.map((row) => toNumber(row.total_fee))),
+      averageTotalFee: average(dayRows.map((row) => parseAmountOrZero(row.total_fee))),
       totalFeesCollected: round(totalFees, 6),
     };
   });
 
   const feeTrends = sortedDays.map((date) => {
     const dayRows = dailyBuckets.get(date) ?? [];
-    const totalFeesCollected = dayRows.reduce((sum, row) => sum + toNumber(row.total_fee), 0);
+    const totalFeesCollected = dayRows.reduce(
+      (sum, row) => sum + parseAmountOrZero(row.total_fee),
+      0,
+    );
 
     return {
       date,
-      averageTotalFee: average(dayRows.map((row) => toNumber(row.total_fee))),
+      averageTotalFee: average(dayRows.map((row) => parseAmountOrZero(row.total_fee))),
       totalFeesCollected: round(totalFeesCollected, 6),
       averageBridgeFee: average(
-        dayRows.map((row) => toNumber(row.bridge_fee)),
+        dayRows.map((row) => parseAmountOrZero(row.bridge_fee)),
         6,
       ),
       averageNetworkFee: average(
-        dayRows.map((row) => toNumber(row.network_fee)),
+        dayRows.map((row) => parseAmountOrZero(row.network_fee)),
         6,
       ),
-      averagePaycrestFee: average(dayRows.map((row) => toNumber(row.paycrest_fee))),
+      averagePaycrestFee: average(dayRows.map((row) => parseAmountOrZero(row.paycrest_fee))),
       transactionCount: dayRows.length,
     };
   });
 
-  const latestTrendDirection =
-    feeTrends.length < 2
-      ? 'flat'
-      : feeTrends[feeTrends.length - 1].averageTotalFee >
-          feeTrends[feeTrends.length - 2].averageTotalFee
-        ? 'up'
-        : feeTrends[feeTrends.length - 1].averageTotalFee <
-            feeTrends[feeTrends.length - 2].averageTotalFee
-          ? 'down'
-          : 'flat';
+  const latestTrendDirection = trendDirection(feeTrends);
 
-  const totalFeesCollected = rows.reduce((sum, row) => sum + toNumber(row.total_fee), 0);
+  const totalFeesCollected = rows.reduce((sum, row) => sum + parseAmountOrZero(row.total_fee), 0);
 
   return {
     periodDays,
@@ -179,7 +178,7 @@ export function buildTransactionAnalyticsReport(
       averageTransactionTimeSeconds: average(finalizedDurations.map((value) => value / 1000)),
     },
     fees: {
-      averageTotalFee: average(rows.map((row) => toNumber(row.total_fee))),
+      averageTotalFee: average(rows.map((row) => parseAmountOrZero(row.total_fee))),
       totalFeesCollected: round(totalFeesCollected, 6),
       latestTrendDirection,
     },
