@@ -20,11 +20,11 @@ This document covers how to write and run tests for Stellar-Spend.
 
 Stellar-Spend uses **three test directories**, each with a distinct purpose. Do not create a fourth; place every new test file in one of these three.
 
-| Directory      | Purpose                                                                       | Included by Vitest |
-| -------------- | ----------------------------------------------------------------------------- | ------------------ |
-| `src/test/`    | Unit and integration tests for application code (`src/lib/`, `src/app/api/`) | ✅ `unit` project  |
-| `tests/`       | Offline structural tests: migration linting, documentation acceptance         | ✅ `unit` project  |
-| `__tests__/`   | Quality-gate tests that audit the project itself (config, naming, deps)       | ✅ `unit` project  |
+| Directory    | Purpose                                                                      | Included by Vitest |
+| ------------ | ---------------------------------------------------------------------------- | ------------------ |
+| `src/test/`  | Unit and integration tests for application code (`src/lib/`, `src/app/api/`) | ✅ `unit` project  |
+| `tests/`     | Offline structural tests: migration linting, documentation acceptance        | ✅ `unit` project  |
+| `__tests__/` | Quality-gate tests that audit the project itself (config, naming, deps)      | ✅ `unit` project  |
 
 ### Detailed conventions
 
@@ -32,14 +32,14 @@ Stellar-Spend uses **three test directories**, each with a distinct purpose. Do 
 
 This is the primary test directory. All tests that exercise application code live here.
 
-| Sub-path                    | What goes here                                              |
-| --------------------------- | ----------------------------------------------------------- |
-| `src/test/*.test.ts(x)`     | Unit tests for components, hooks, utilities, and API routes |
-| `src/test/integration/`     | Integration tests that call route handlers end-to-end       |
-| `src/test/mocks/`           | Shared MSW server, handlers, and mock service utilities     |
-| `src/test/fixtures/`        | Static JSON fixtures consumed by MSW handlers and tests     |
-| `src/test/factories/`       | Typed, seedable data factories (transaction, quote, user)   |
-| `src/test/snapshots/`       | Snapshot tests and their `.snap` files                      |
+| Sub-path                | What goes here                                              |
+| ----------------------- | ----------------------------------------------------------- |
+| `src/test/*.test.ts(x)` | Unit tests for components, hooks, utilities, and API routes |
+| `src/test/integration/` | Integration tests that call route handlers end-to-end       |
+| `src/test/mocks/`       | Shared MSW server, handlers, and mock service utilities     |
+| `src/test/fixtures/`    | Static JSON fixtures consumed by MSW handlers and tests     |
+| `src/test/factories/`   | Typed, seedable data factories (transaction, quote, user)   |
+| `src/test/snapshots/`   | Snapshot tests and their `.snap` files                      |
 
 Tests that are collocated with source files (`src/lib/**/*.test.ts`) are also picked up by Vitest and are preferred for library modules.
 
@@ -53,14 +53,14 @@ Automated policy checks: dependency pinning, ESLint config completeness, naming 
 
 ### Where to put a new test file
 
-| I am testing…                                        | Put it in…                                      |
-| ---------------------------------------------------- | ----------------------------------------------- |
-| A `src/lib/` utility function                        | Collocated: `src/lib/my-util.test.ts`           |
-| A `src/app/api/` route handler                       | `src/test/my-route.test.ts`                     |
-| Multiple modules working together via a route        | `src/test/integration/my.integration.test.ts`   |
-| A React component                                    | `src/test/MyComponent.test.tsx`                 |
-| A database migration file                            | `tests/migrations/my-migration.test.ts`         |
-| A project policy (config, naming, dependency rules)  | `__tests__/quality/my-policy.test.ts`           |
+| I am testing…                                       | Put it in…                                    |
+| --------------------------------------------------- | --------------------------------------------- |
+| A `src/lib/` utility function                       | Collocated: `src/lib/my-util.test.ts`         |
+| A `src/app/api/` route handler                      | `src/test/my-route.test.ts`                   |
+| Multiple modules working together via a route       | `src/test/integration/my.integration.test.ts` |
+| A React component                                   | `src/test/MyComponent.test.tsx`               |
+| A database migration file                           | `tests/migrations/my-migration.test.ts`       |
+| A project policy (config, naming, dependency rules) | `__tests__/quality/my-policy.test.ts`         |
 
 ---
 

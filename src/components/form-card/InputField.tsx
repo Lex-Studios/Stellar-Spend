@@ -49,6 +49,15 @@ export function InputField({
     validating,
   });
 
+  const describedBy =
+    [
+      showError ? `${id}-error` : null,
+      showSuccess ? `${id}-success` : null,
+      !showError && !showSuccess && help ? `${id}-help` : null,
+    ]
+      .filter(Boolean)
+      .join(' ') || undefined;
+
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2">

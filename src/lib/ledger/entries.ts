@@ -75,7 +75,7 @@ async function insertEntry(
   }
 }
 
-async function recordEntry(
+export async function recordEntry(
   input: Omit<LedgerEntry, 'id' | 'entryHash' | 'createdAt'>,
 ): Promise<LedgerEntry> {
   return insertEntry(pool, input);
@@ -96,7 +96,7 @@ export async function recordDoubleEntry(
   });
 }
 
-async function recordFeeCapture(
+export async function recordFeeCapture(
   transactionId: string,
   feeAmount: string,
   feeCurrency: string,
@@ -127,7 +127,7 @@ async function recordFeeCapture(
   );
 }
 
-async function getEntriesByTransaction(transactionId: string): Promise<LedgerEntry[]> {
+export async function getEntriesByTransaction(transactionId: string): Promise<LedgerEntry[]> {
   const sql = `SELECT * FROM ledger_entries WHERE transaction_id = $1 ORDER BY created_at ASC`;
   try {
     const result = await pool.query(sql, [transactionId]);
@@ -137,7 +137,7 @@ async function getEntriesByTransaction(transactionId: string): Promise<LedgerEnt
   }
 }
 
-async function getEntriesByAccount(
+export async function getEntriesByAccount(
   accountId: string,
   limit = 100,
   offset = 0,
@@ -173,7 +173,7 @@ export async function verifyBalances(
   }
 }
 
-async function verifyAllAccountsBalanced(): Promise<{
+export async function verifyAllAccountsBalanced(): Promise<{
   balanced: boolean;
   totalDebits: string;
   totalCredits: string;
@@ -202,7 +202,7 @@ async function verifyAllAccountsBalanced(): Promise<{
   }
 }
 
-async function seedStandardAccounts(): Promise<void> {
+export async function seedStandardAccounts(): Promise<void> {
   const accounts = [
     {
       id: 'asset_cash',

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z, ZodError, ZodSchema } from 'zod';
-import { ErrorHandler } from '@/lib/errors/error-handler';
+import { ErrorHandler } from '@/lib/error-handler';
 
 /**
  * Shape of a single formatted validation issue.
@@ -42,8 +42,12 @@ export function buildValidationErrorResponse(
   message = 'Request validation failed',
 ): NextResponse {
   const fieldErrors = formatZodIssues(error);
-  return ErrorHandler.validation(message, fieldErrors);
+  const details = fieldErrors.map((e) => `${e.path}: ${e.message}`).join('; ');
+  return ErrorHandler.validation(`${message}: ${details}`);
 }
+
+/** Marks a body that was present but could not be parsed as JSON. */
+const INVALID_JSON = Symbol('invalid-json');
 
 /**
  * Internal helper that parses `input` with `schema` and returns either the
@@ -54,7 +58,9 @@ function parseWithSchema<T>(
   input: unknown,
   message?: string,
 ): ValidationResult<T> {
-  const result = schema.safeParse(input);
+  // Object schemas reject unknown keys instead of silently stripping them (#1617).
+  const strictSchema = schema instanceof z.ZodObject ? (schema.strict() as ZodSchema<T>) : schema;
+  const result = strictSchema.safeParse(input);
   if (result.success) {
     return { success: true, data: result.data };
   }
@@ -67,9 +73,9 @@ function parseWithSchema<T>(
 /**
  * Safely read and parse a JSON request body.
  *
- * Returns `undefined` when the body is empty or not valid JSON so that the
- * schema can decide whether that is acceptable (e.g. optional body). This keeps
- * previously accepted inputs (empty bodies) backwards compatible.
+ * Returns `undefined` for an empty body so the schema can decide whether that is
+ * acceptable (e.g. optional body), and {@link INVALID_JSON} for a body that cannot
+ * be parsed, which is rejected before schema validation.
  */
 async function readJsonBody(request: NextRequest): Promise<unknown> {
   try {
@@ -79,7 +85,7 @@ async function readJsonBody(request: NextRequest): Promise<unknown> {
     }
     return JSON.parse(text);
   } catch {
-    return undefined;
+    return INVALID_JSON;
   }
 }
 
@@ -95,6 +101,9 @@ export async function validateBody<T>(
   message = 'Invalid request body',
 ): Promise<ValidationResult<T>> {
   const body = await readJsonBody(request);
+  if (body === INVALID_JSON) {
+    return { success: false, response: ErrorHandler.validation('Invalid JSON in request body') };
+  }
   return parseWithSchema(schema, body, message);
 }
 

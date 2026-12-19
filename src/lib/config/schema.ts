@@ -74,10 +74,6 @@ export const ConfigSchema = z.object({
 
 export type Config = z.infer<typeof ConfigSchema>;
 
-export function validateConfig(config: unknown): Config {
-  return ConfigSchema.parse(config);
-}
-
 /**
  * Environment variables the app cannot start without. Single source of truth
  * for env validation; `src/lib/env.ts` delegates here.

@@ -83,11 +83,29 @@ function makeQueryMock() {
 
     if (/INSERT INTO ledger_entries/.test(s)) {
       const [
-        id, txId, accountId, entryType, amount, currency,
-        description, referenceType, referenceId, entryHash, createdAt,
+        id,
+        txId,
+        accountId,
+        entryType,
+        amount,
+        currency,
+        description,
+        referenceType,
+        referenceId,
+        entryHash,
+        createdAt,
       ] = params as [
-        string, string | null, string, string, string, string,
-        string | null, string | null, string | null, string, number,
+        string,
+        string | null,
+        string,
+        string,
+        string,
+        string,
+        string | null,
+        string | null,
+        string | null,
+        string,
+        number,
       ];
       if (seenHashes.has(entryHash)) {
         const err = Object.assign(new Error('unique constraint'), {
@@ -98,10 +116,17 @@ function makeQueryMock() {
       }
       seenHashes.add(entryHash);
       const row: EntryRow = {
-        id, transaction_id: txId, account_id: accountId,
+        id,
+        transaction_id: txId,
+        account_id: accountId,
         entry_type: entryType as 'debit' | 'credit',
-        amount, currency, description, reference_type: referenceType,
-        reference_id: referenceId, entry_hash: entryHash, created_at: createdAt,
+        amount,
+        currency,
+        description,
+        reference_type: referenceType,
+        reference_id: referenceId,
+        entry_hash: entryHash,
+        created_at: createdAt,
       };
       store.set(id, row);
       return { rows: [row] };
@@ -138,10 +163,26 @@ describe('Property: Σ debits == Σ credits for all recorded transactions (#1669
   // 21 deterministic amounts covering normal, tiny, large, and multi-decimal values.
   // Running these in sequence is equivalent to 21 consecutive property-test runs.
   const amounts = [
-    '0.01', '0.10', '1.00', '5.55', '10.00',
-    '50.00', '99.99', '100.00', '250.75', '500.00',
-    '999.99', '1000.00', '1234.56', '5000.00', '9999.99',
-    '10000.00', '25000.00', '50000.00', '99999.99', '100000.00',
+    '0.01',
+    '0.10',
+    '1.00',
+    '5.55',
+    '10.00',
+    '50.00',
+    '99.99',
+    '100.00',
+    '250.75',
+    '500.00',
+    '999.99',
+    '1000.00',
+    '1234.56',
+    '5000.00',
+    '9999.99',
+    '10000.00',
+    '25000.00',
+    '50000.00',
+    '99999.99',
+    '100000.00',
     '999999.99',
   ];
 
@@ -214,8 +255,22 @@ describe('Property: Σ debits == Σ credits for all recorded transactions (#1669
     for (const [amount, currency] of cases) {
       const txId = `tx-curr-${currency}`;
       await recordDoubleEntry(
-        { transactionId: txId, accountId: 'asset_cash', amount, currency, referenceType: 'transaction', referenceId: txId },
-        { transactionId: txId, accountId: 'revenue_fees', amount, currency, referenceType: 'transaction', referenceId: txId },
+        {
+          transactionId: txId,
+          accountId: 'asset_cash',
+          amount,
+          currency,
+          referenceType: 'transaction',
+          referenceId: txId,
+        },
+        {
+          transactionId: txId,
+          accountId: 'revenue_fees',
+          amount,
+          currency,
+          referenceType: 'transaction',
+          referenceId: txId,
+        },
       );
     }
     const bal = await verifyAllAccountsBalanced();
@@ -334,16 +389,43 @@ describe('reconcileAccount status property: difference == 0 ↔ reconciled (#166
   beforeEach(() => {
     poolQueryMock.mockImplementation(async (_sql: string, params: unknown[]) => {
       const [
-        id, reportId, accountId, reportedBal, ledgerBal,
-        difference, status, reconciledAt, notes, createdAt,
-      ] = params as [string, string, string, string, string, string, string, number | null, string | null, number];
+        id,
+        reportId,
+        accountId,
+        reportedBal,
+        ledgerBal,
+        difference,
+        status,
+        reconciledAt,
+        notes,
+        createdAt,
+      ] = params as [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        number | null,
+        string | null,
+        number,
+      ];
       return {
-        rows: [{
-          id, report_id: reportId, account_id: accountId,
-          reported_balance: reportedBal, ledger_balance: ledgerBal,
-          difference, status, reconciled_at: reconciledAt,
-          notes, created_at: createdAt,
-        }],
+        rows: [
+          {
+            id,
+            report_id: reportId,
+            account_id: accountId,
+            reported_balance: reportedBal,
+            ledger_balance: ledgerBal,
+            difference,
+            status,
+            reconciled_at: reconciledAt,
+            notes,
+            created_at: createdAt,
+          },
+        ],
       };
     });
   });

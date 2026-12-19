@@ -65,7 +65,6 @@ export const executePayoutRequestSchema = z.object({
 });
 
 export type QuoteRequest = z.infer<typeof quoteRequestSchema>;
-export type ExecutePayoutRequest = z.infer<typeof executePayoutRequestSchema>;
 
 export function validateAmount(amount: string): boolean {
   if (!/^\d*\.?\d*$/.test(amount.trim()) || amount.trim() === '' || amount.trim() === '.')

@@ -9,11 +9,14 @@ describe('composeMiddleware (#1616)', () => {
     const calls: string[] = [];
     const req = request();
     const guard = (name: string) =>
-      vi.fn((next: (request: NextRequest) => Promise<NextResponse>) => async (received: NextRequest) => {
-        expect(received).toBe(req);
-        calls.push(name);
-        return next(received);
-      });
+      vi.fn(
+        (next: (request: NextRequest) => Promise<NextResponse>) =>
+          async (received: NextRequest) => {
+            expect(received).toBe(req);
+            calls.push(name);
+            return next(received);
+          },
+      );
     const auth = guard('auth');
     const rateLimit = guard('rate limit');
     const validate = guard('validation');

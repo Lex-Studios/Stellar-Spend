@@ -82,6 +82,6 @@ describe('BankAccountInput', () => {
 
   it('shows IBAN field in iban mode', () => {
     render(<BankAccountInput {...baseProps} mode="iban" iban="" onIbanChange={noop} />);
-    expect(screen.getByLabelText(/iban/i)).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /iban/i })).toBeInTheDocument();
   });
 });

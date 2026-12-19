@@ -18,7 +18,7 @@ export const WALLET_ADDRESSES = {
 export async function injectFreighterStub(page: Page): Promise<void> {
   await page.addInitScript(() => {
     // Mock Freighter API
-    (window as any).freighterApi = {
+    (window as unknown as Record<string, unknown>).freighterApi = {
       isConnected: async () => true,
       getPublicKey: async () => 'GBZXN7PIRZGNMHGA7MUUUF4GWPY5AYPV6LY4UV2GL6VJGIQRXFDNMADI',
       signTransaction: async (xdr: string) => xdr,
@@ -32,7 +32,7 @@ export async function injectFreighterStub(page: Page): Promise<void> {
     };
 
     // Indicate Freighter is installed
-    (window as any).isFreighterInstalled = true;
+    (window as unknown as Record<string, unknown>).isFreighterInstalled = true;
   });
 }
 
@@ -42,7 +42,7 @@ export async function injectFreighterStub(page: Page): Promise<void> {
 export async function injectAlbedoStub(page: Page): Promise<void> {
   await page.addInitScript(() => {
     // Mock Albedo API
-    (window as any).albedo = {
+    (window as unknown as Record<string, unknown>).albedo = {
       publicKey: async () => ({
         pubkey: 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
         signed_message: '',
@@ -68,7 +68,7 @@ export async function mockHorizonAccount(
   options: {
     balance?: string;
     sequenceNumber?: string;
-  } = {}
+  } = {},
 ): Promise<void> {
   const { balance = '10000', sequenceNumber = '123456789' } = options;
 
@@ -127,7 +127,7 @@ export async function mockHorizonSubmit(
   options: {
     success?: boolean;
     txHash?: string;
-  } = {}
+  } = {},
 ): Promise<void> {
   const { success = true, txHash = 'mock_tx_' + Date.now() } = options;
 
@@ -172,7 +172,7 @@ export async function setupWalletEnvironment(
     walletType?: 'freighter' | 'albedo';
     balance?: string;
     mockSubmit?: boolean;
-  } = {}
+  } = {},
 ): Promise<void> {
   const { walletType = 'freighter', balance = '10000', mockSubmit = false } = options;
 
@@ -202,14 +202,14 @@ export async function waitForWalletConnection(page: Page, timeout = 10000): Prom
  */
 export async function connectWallet(
   page: Page,
-  walletType: 'freighter' | 'albedo' = 'freighter'
+  walletType: 'freighter' | 'albedo' = 'freighter',
 ): Promise<void> {
   await page.click('[data-testid="connect-wallet-button"]');
   await page.waitForSelector('[data-testid="wallet-modal"]', { timeout: 5000 });
-  
+
   const walletOption = page.locator(`[data-testid="wallet-option-${walletType}"]`);
   await walletOption.click();
-  
+
   await waitForWalletConnection(page);
 }
 
@@ -218,9 +218,11 @@ export async function connectWallet(
  */
 export async function disconnectWallet(page: Page): Promise<void> {
   await page.click('[data-testid="wallet-button"]');
-  
-  const disconnectButton = page.locator('[data-testid="disconnect-wallet-button"], button:has-text("Disconnect")');
+
+  const disconnectButton = page.locator(
+    '[data-testid="disconnect-wallet-button"], button:has-text("Disconnect")',
+  );
   await disconnectButton.click();
-  
+
   await page.waitForSelector('[data-testid="connect-wallet-button"]', { timeout: 5000 });
 }

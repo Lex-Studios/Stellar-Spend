@@ -6,9 +6,23 @@
  */
 
 import { logger } from '@/lib/logger';
-import { cache } from './index';
-import { CACHE_KEYS, generateCacheKey, HOT_CORRIDORS } from './keys';
-import { logger } from '@/lib/logger';
+import { getCacheClient } from './client';
+import { CacheKey, TTL } from './keys';
+
+/** Corridors pre-fetched on warm-up. Mock data: replace with the real hot-corridor source. */
+export const HOT_CORRIDORS: ReadonlyArray<{ currency: string; amount: string }> = [
+  { currency: 'NGN', amount: '100' },
+  { currency: 'NGN', amount: '500' },
+  { currency: 'KES', amount: '100' },
+];
+
+/**
+ * Serialises a value in the `{ value, timestamp }` envelope that `service.ts` reads,
+ * so warmed entries are treated as fresh cache hits rather than invalid entries.
+ */
+function toEntry<T>(value: T): string {
+  return JSON.stringify({ value, timestamp: Date.now() });
+}
 
 /**
  * Warm quote cache for popular corridors
@@ -29,8 +43,8 @@ export async function warmQuoteCache(): Promise<void> {
           estimatedTime: 300,
         };
 
-        const key = generateCacheKey(CACHE_KEYS.QUOTE, amount, currency, 'USDC');
-        await cache.set(key, quote, CACHE_KEYS.QUOTE);
+        const key = CacheKey.quote(amount, currency, 'USDC');
+        await getCacheClient().set(key, toEntry(quote), TTL.QUOTE);
         logger.debug('cache.warming.quote.warmed', { currency, amount });
       } catch (error) {
         logger.error('cache.warming.quote.failed', { currency, amount }, error);
@@ -57,8 +71,7 @@ export async function warmCurrenciesCache(): Promise<void> {
       { code: 'GBP', name: 'British Pound', symbol: '£' },
     ];
 
-    const key = generateCacheKey(CACHE_KEYS.CURRENCIES);
-    await cache.set(key, currencies, CACHE_KEYS.CURRENCIES);
+    await getCacheClient().set(CacheKey.currencies(), toEntry(currencies), TTL.CURRENCIES);
     logger.info('cache.warming.currencies.complete');
   } catch (error) {
     logger.error('cache.warming.currencies.failed', {}, error);

@@ -12,10 +12,10 @@ export async function clearAllStorage(page: Page): Promise<void> {
   await page.evaluate(() => {
     // Clear localStorage
     localStorage.clear();
-    
+
     // Clear sessionStorage
     sessionStorage.clear();
-    
+
     // Clear cookies
     document.cookie.split(';').forEach((cookie) => {
       const name = cookie.split('=')[0].trim();
@@ -24,16 +24,18 @@ export async function clearAllStorage(page: Page): Promise<void> {
   });
 
   // Clear IndexedDB
-  await page.evaluate(async () => {
-    const databases = await indexedDB.databases();
-    databases.forEach((db) => {
-      if (db.name) {
-        indexedDB.deleteDatabase(db.name);
-      }
+  await page
+    .evaluate(async () => {
+      const databases = await indexedDB.databases();
+      databases.forEach((db) => {
+        if (db.name) {
+          indexedDB.deleteDatabase(db.name);
+        }
+      });
+    })
+    .catch(() => {
+      // IndexedDB might not be available or might fail, that's okay
     });
-  }).catch(() => {
-    // IndexedDB might not be available or might fail, that's okay
-  });
 
   // Clear cookies via context
   await page.context().clearCookies();
@@ -44,14 +46,16 @@ export async function clearAllStorage(page: Page): Promise<void> {
  */
 export async function resetPageState(page: Page): Promise<void> {
   await clearAllStorage(page);
-  
+
   // Clear any service worker registrations
-  await page.evaluate(async () => {
-    const registrations = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(registrations.map(reg => reg.unregister()));
-  }).catch(() => {
-    // Service workers might not be available
-  });
+  await page
+    .evaluate(async () => {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((reg) => reg.unregister()));
+    })
+    .catch(() => {
+      // Service workers might not be available
+    });
 }
 
 /**
@@ -70,21 +74,18 @@ export async function isolateTest(page: Page, phase: 'before' | 'after'): Promis
  */
 export async function createIsolatedContext(page: Page): Promise<void> {
   await resetPageState(page);
-  
+
   // Set test mode flag
   await page.addInitScript(() => {
-    (window as any).__TEST_MODE__ = true;
-    (window as any).__TEST_START_TIME__ = Date.now();
+    (window as unknown as Record<string, unknown>).__TEST_MODE__ = true;
+    (window as unknown as Record<string, unknown>).__TEST_START_TIME__ = Date.now();
   });
 }
 
 /**
  * Seed test data into storage
  */
-export async function seedTestData(
-  page: Page,
-  data: Record<string, any>
-): Promise<void> {
+export async function seedTestData(page: Page, data: Record<string, unknown>): Promise<void> {
   await page.evaluate((testData) => {
     Object.entries(testData).forEach(([key, value]) => {
       localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
@@ -99,14 +100,12 @@ export async function verifyIsolation(page: Page): Promise<boolean> {
   const storageData = await page.evaluate(() => ({
     localStorageKeys: Object.keys(localStorage),
     sessionStorageKeys: Object.keys(sessionStorage),
-    cookieCount: document.cookie.split(';').filter(c => c.trim()).length,
+    cookieCount: document.cookie.split(';').filter((c) => c.trim()).length,
   }));
 
   // Should have no storage or only expected test-related keys
   const expectedKeys = ['__TEST_MODE__', 'wallet_connection', 'stellar_network'];
-  const unexpectedKeys = storageData.localStorageKeys.filter(
-    key => !expectedKeys.includes(key)
-  );
+  const unexpectedKeys = storageData.localStorageKeys.filter((key) => !expectedKeys.includes(key));
 
   return unexpectedKeys.length === 0;
 }

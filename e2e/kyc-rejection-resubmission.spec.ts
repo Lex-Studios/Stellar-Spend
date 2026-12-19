@@ -16,13 +16,13 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import {
-import { waitForNetworkIdle } from "./helpers/wait";
   KYC_USERS,
   KYC_DOCUMENTS,
   KYC_REJECTION_REASONS,
   KYC_API_RESPONSES,
   KYC_UI_LABELS,
 } from './fixtures/kyc-fixtures';
+import { waitForNetworkIdle } from './helpers/wait';
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3001';
 

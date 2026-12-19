@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "rootDir": "."
+  },
+  "include": [
+    "src/**/*",
+    "e2e/**/*",
+    "scripts/**/*",
+    "tests/**/*",
+    ".storybook/**/*",
+    "*.ts",
+    "*.js",
+    "*.mjs"
+  ],
+  "exclude": ["node_modules", "dist", ".next"]
+}
