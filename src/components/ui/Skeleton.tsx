@@ -14,7 +14,7 @@
  * announced as a busy status region by default, and can be hidden from
  * assistive tech via `aria-hidden` when it is purely decorative.
  */
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/cn';
 
 export type SkeletonShape = 'line' | 'circle' | 'rect';
 

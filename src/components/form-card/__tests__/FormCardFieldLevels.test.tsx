@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { InputField } from '../InputField';
 import { SelectField } from '../SelectField';
 import { ResolvedField } from '../ResolvedField';
@@ -96,7 +97,7 @@ describe('FormCard Field-Level Components', () => {
       expect(screen.getByText('NGN')).toBeInTheDocument();
     });
 
-    it('should handle disabled state', () => {
+    it('should handle disabled state', async () => {
       const onChange = vi.fn();
       render(
         <InputField label="Amount" id="amount" value="100" onChange={onChange} disabled={true} />,
@@ -105,7 +106,7 @@ describe('FormCard Field-Level Components', () => {
       const input = screen.getByDisplayValue('100') as HTMLInputElement;
       expect(input.disabled).toBe(true);
 
-      fireEvent.change(input, { target: { value: '200' } });
+      await userEvent.type(input, '2');
       expect(onChange).not.toHaveBeenCalled();
     });
 
@@ -225,10 +226,14 @@ describe('FormCard Field-Level Components', () => {
       );
 
       const select = screen.getByRole('combobox') as HTMLSelectElement;
-      expect(select.options.length).toBe(options.length);
+      // One extra disabled placeholder option precedes the real options.
+      expect(select.options.length).toBe(options.length + 1);
+      for (const option of options) {
+        expect(screen.getByRole('option', { name: option.label })).toBeInTheDocument();
+      }
     });
 
-    it('should support disabled state', () => {
+    it('should support disabled state', async () => {
       const onChange = vi.fn();
       const options = [{ value: 'NGN', label: 'Nigerian Naira' }];
 
@@ -246,7 +251,7 @@ describe('FormCard Field-Level Components', () => {
       const select = screen.getByRole('combobox') as HTMLSelectElement;
       expect(select.disabled).toBe(true);
 
-      fireEvent.change(select, { target: { value: 'KES' } });
+      await userEvent.click(select);
       expect(onChange).not.toHaveBeenCalled();
     });
 
