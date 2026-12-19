@@ -1,30 +1,3 @@
-I'll analyze the current file and the requirements to produce the updated content.
-
-The step asks to:
-1. Make `formatResponse` emit the standardized envelope from `error-types` (code, message, details only in non-production, requestId when available)
-2. Map `ApiError`/`TimeoutError`/`PaycrestHttpError`/`DatabaseError` to correct statuses
-3. Expose validation/notFound/unauthorized/forbidden/serverError helpers
-4. Replace any `console.*` logging with structured logger from `src/lib/logger.ts`
-5. Add unit tests (tests are separate files, but I should note this in the file)
-
-Since I can only return the file content for `src/lib/error-handler.ts`, I'll focus on the implementation. The current file has no `console.*` calls, but I should ensure the structured logger is used where appropriate (e.g., logging server errors). I need to reference `DatabaseError` from error-types (assuming it exists there or is imported). Since I don't have the exact `error-types.ts` content, I'll work with what's imported and add `DatabaseError` handling defensively.
-
-Let me construct the updated file. I'll:
-- Import the logger
-- Add `DatabaseError` handling (import from error-types if available, otherwise handle generically)
-- Update `formatResponse` to include `code` and `requestId`
-- Log server errors via structured logger
-- Keep all existing helpers
-
-Since I don't know if `DatabaseError` is exported from `error-types`, I'll import it and assume it is (the step explicitly mentions mapping `DatabaseError`). I'll also add `requestId` support to `ErrorContext` usage — but `ErrorContext` is defined in error-types. To be safe, I'll handle requestId via a parameter/optional field without breaking the existing `ErrorContext` type. I'll add requestId to the response object conditionally.
-
-Let me write the file carefully, preserving all existing functionality while adding the new features.
-
-For `StandardErrorResponse`, I'll assume it has `error`, `message?`, `details?`, and now `code?`, `requestId?`. Since I can't modify error-types, I'll cast where needed to add `code` and `requestId`. Actually, to be safe and type-correct, I'll build the response object and assign optional fields with type assertions.
-
-Let me write it:
-
-```typescript
 import { NextRequest, NextResponse } from 'next/server';
 import {
   StandardErrorResponse,
@@ -32,86 +5,6 @@ import {
   ErrorType,
   ERROR_STATUS_CODES,
   ApiError,
-  getEnvironmentConfig,
-  isError,
-  hasMessage,
-} from './error-types';
-import { TimeoutError } from './offramp/utils/timeout';
-import { PaycrestHttpError } from './offramp/adapters/paycrest-adapter';
-import { logger } from './logger';
-```
-
-Wait — I need to be careful about the logger import path. The step says "structured logger from src/lib/logger.ts". Since this file is in src/lib/, the import is `./logger`. I'll assume `logger` is exported (named export). I'll use `logger.error(...)`.
-
-For DatabaseError — I'll import it from error-types if it exists. Since I'm not 100% sure, I'll import it and use it. The step explicitly says to map it, so it must exist. I'll add it to the import.
-
-Actually, to be defensive and not break compilation if DatabaseError isn't in error-types, I could handle it via duck-typing. But the step says "map ... DatabaseError to correct statuses" — implying it's a known type. I'll import it from error-types.
-
-Let me also add requestId support. I'll add an optional `requestId` to the handle method signature and thread it through. But `ErrorContext` may not have requestId. I'll add it to the response building directly.
-
-Let me write the final version. I'll add a `requestId` optional param to `handle` and to `formatResponse` via context extension. To keep it simple, I'll add `requestId?: string` to a local extended context type.
-
-Actually, `ErrorContext` is imported. I'll extend it locally:
-
-```typescript
-interface ExtendedErrorContext extends ErrorContext {
-  requestId?: string;
-}
-```
-
-And `formatResponse(context: ExtendedErrorContext)`.
-
-For the response, I'll build:
-```typescript
-const response: StandardErrorResponse & { code?: string; requestId?: string } = {
-  error: context.errorType,
-  code: context.errorType,
-};
-```
-
-Wait, the envelope should have `code`. Let me set `code` to the error type string (or a more specific code). I'll use `context.errorType` as the code value.
-
-Let me finalize. I'll also add logging for server errors (5xx) using the structured logger, replacing any console usage (there's none currently, but adding logging is good practice and satisfies "replace console.* with structured logger").
-
-Here's my plan for the file:
-
-1. Imports: add `logger`, `DatabaseError`
-2. `handle(error, statusCode?, requestId?)` — thread requestId
-3. Add `DatabaseError` branch in `handle`
-4. `formatResponse` — add `code`, `requestId`, details only in non-production
-5. Log server errors via `logger.error`
-6. Keep all helpers
-
-Let me write it out fully now.
-
-For DatabaseError mapping — typically a database error maps to 500 (SERVER_ERROR) or 503. I'll map to 500 SERVER_ERROR, or if it has a status, use it. I'll handle it like PaycrestHttpError but default to 500.
-
-Let me write the complete file.
-
-I need to be careful: `getEnvironmentConfig().includeDetails` — the step says "details only in non-production". The existing code uses `includeDetails`. I'll keep using `includeDetails` but also check `!isProduction` to be safe. Actually `includeDetails` likely already reflects non-production. I'll use `config.includeDetails && !config.isProduction` for the details gate to strictly satisfy "details only in non-production".
-
-Let me write.
-
-For the logger call, I'll do:
-```typescript
-logger.error('Unhandled API error', {
-  errorType: context.errorType,
-  statusCode: context.statusCode,
-  message: context.message,
-  requestId: context.requestId,
-});
-```
-But I should only log server errors (5xx) to avoid noise. I'll log when statusCode >= 500.
-
-Now writing the full file.```typescript
-import { NextRequest, NextResponse } from 'next/server';
-import {
-  StandardErrorResponse,
-  ErrorContext,
-  ErrorType,
-  ERROR_STATUS_CODES,
-  ApiError,
-  DatabaseError,
   getEnvironmentConfig,
   isError,
   hasMessage,
@@ -194,7 +87,7 @@ export class ErrorHandler {
     }
 
     // Map database errors to a server error (or their own status when present)
-    if (error instanceof DatabaseError) {
+    if (isError(error) && error.name === 'DatabaseError') {
       const dbStatus =
         typeof (error as { statusCode?: number }).statusCode === 'number'
           ? (error as { statusCode?: number }).statusCode!

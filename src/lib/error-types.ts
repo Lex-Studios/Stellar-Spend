@@ -133,3 +133,27 @@ export class ApiError extends Error {
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
+
+/** Runtime settings derived from NODE_ENV that control how much error detail is exposed. */
+export interface EnvironmentConfig {
+  isProduction: boolean;
+  includeStackTrace: boolean;
+  includeDetails: boolean;
+  logLevel: 'error' | 'debug';
+}
+
+/** Production hides stack traces and details; every other environment exposes them. */
+export function getEnvironmentConfig(): EnvironmentConfig {
+  const isProduction = process.env.NODE_ENV === 'production';
+  return {
+    isProduction,
+    includeStackTrace: !isProduction,
+    includeDetails: !isProduction,
+    logLevel: isProduction ? 'error' : 'debug',
+  };
+}
+
+/** Type guard for any non-null value carrying a `message` property. */
+export function hasMessage(value: unknown): value is { message: string } {
+  return typeof value === 'object' && value !== null && 'message' in value;
+}

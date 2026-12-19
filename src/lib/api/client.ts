@@ -66,7 +66,6 @@ function resolveUrl(url: string): string {
   const trimmedPath = url.startsWith('/') ? url : `/${url}`;
   return `${trimmedBase}${trimmedPath}`;
 }
-=======
 
 /**
  * Normalize API errors into a consistent shape
