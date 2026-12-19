@@ -12,13 +12,9 @@ export interface RightPanelProps {
 
 export { getCurrencySymbol };
 
-export function formatFiat(value: string | number, currency: string): string {
-  return formatFiatAmount(value, currency);
-}
-
 export function formatRate(rate: number, currency: string): string {
   if (!rate) return '—';
-  return `${formatFiat(rate, currency)} / USDC`;
+  return `${formatFiatAmount(rate, currency)} / USDC`;
 }
 
 export function formatNetworkFee(quote: RightPanelProps['quote']): string {

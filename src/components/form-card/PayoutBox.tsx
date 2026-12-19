@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn';
-import { formatNumber } from '@/lib/format';
-import { QuoteResult, getCurrencySymbol, formatPayout } from './types';
+import { formatFiatAmount, formatNumber } from '@/lib/format';
+import { QuoteResult, getCurrencySymbol } from './types';
 
 export interface PayoutBoxProps {
   quote: QuoteResult;
@@ -41,9 +41,9 @@ export function PayoutBox({ quote, currency, liveRate, flash }: PayoutBoxProps) 
           'font-bold text-lg tabular-nums transition-colors duration-300',
           flash ? 'text-white' : 'text-[#c9a962]',
         )}
-        aria-label={`Estimated payout ${formatPayout(liveDestination, currency)}`}
+        aria-label={`Estimated payout ${formatFiatAmount(liveDestination, currency)}`}
       >
-        {formatPayout(liveDestination, currency)}
+        {formatFiatAmount(liveDestination, currency)}
       </span>
     </div>
   );

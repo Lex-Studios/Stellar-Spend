@@ -1,7 +1,8 @@
 'use client';
 
 import type { Transaction } from '@/lib/transaction-storage';
-import { canFileClaim, formatUsdc, getInsuranceStatusLabel } from '../format';
+import { formatUsdcAmount } from '@/lib/format';
+import { canFileClaim, getInsuranceStatusLabel } from '../format';
 
 interface InsuranceCellProps {
   tx: Transaction;
@@ -20,9 +21,13 @@ export function InsuranceCell({ tx, onFileClaim }: InsuranceCellProps) {
         <span className="border border-[#c9a962]/40 bg-[#c9a962]/10 px-2 py-0.5 text-[10px] uppercase tracking-widest text-[#c9a962]">
           {getInsuranceStatusLabel(tx.insurance.status)}
         </span>
-        <span className="text-[#777777]">{formatUsdc(tx.insurance.premium)} USDC premium</span>
+        <span className="text-[#777777]">
+          {formatUsdcAmount(tx.insurance.premium)} USDC premium
+        </span>
       </div>
-      <span className="text-[#4ade80]">{formatUsdc(tx.insurance.coverage)} USDC coverage</span>
+      <span className="text-[#4ade80]">
+        {formatUsdcAmount(tx.insurance.coverage)} USDC coverage
+      </span>
       {tx.insurance.claimId && (
         <span className="font-mono text-[10px] text-[#777777]">{tx.insurance.claimId}</span>
       )}

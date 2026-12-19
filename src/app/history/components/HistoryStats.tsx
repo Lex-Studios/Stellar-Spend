@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import type { Transaction } from '@/lib/transaction-storage';
-import { formatUsdc } from '../format';
+import { formatUsdcAmount } from '@/lib/format';
 
 interface HistoryStatsProps {
   transactions: Transaction[];
@@ -39,7 +39,7 @@ export function HistoryStats({ transactions }: HistoryStatsProps) {
           className="mt-2 text-2xl font-semibold text-[#4ade80] tabular-nums"
           data-testid="total-amount"
         >
-          {formatUsdc(activeCoverage)} USDC
+          {formatUsdcAmount(activeCoverage)} USDC
         </p>
       </div>
       <div className="border border-[#333333] bg-[#111111] p-4">

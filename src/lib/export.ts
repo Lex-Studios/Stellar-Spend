@@ -1,19 +1,10 @@
 import { logger } from '@/lib/logger';
+import { formatShortDateTime as formatDate } from '@/lib/format';
 import type { Transaction } from './transaction-storage';
 
 // ---------------------------------------------------------------------------
 // Shared helpers
 // ---------------------------------------------------------------------------
-
-function formatDate(ts: number): string {
-  return new Date(ts).toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
 
 function escapeCell(v: string): string {
   if (/[",\n]/.test(v)) return `"${v.replace(/"/g, '""')}"`;

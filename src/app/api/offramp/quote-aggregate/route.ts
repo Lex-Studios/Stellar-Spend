@@ -7,17 +7,9 @@ import { aggregateQuotes, type QuoteProvider } from '@/lib/quote-aggregator';
 import { ErrorHandler } from '@/lib/error-handler';
 import { ApiError, ErrorType } from '@/lib/error-types';
 import { validateBody } from '@/lib/validation/validate-request';
+import { normalizeFeeMethod, STABLECOIN_FEE_PERCENTAGE_STRING } from '@stellar-spend/shared';
 
 export const maxDuration = 20;
-
-const STABLECOIN_FEE = '0.5';
-
-const FEE_METHOD_MAP: Record<string, 'stablecoin' | 'native'> = {
-  USDC: 'stablecoin',
-  stablecoin: 'stablecoin',
-  XLM: 'native',
-  native: 'native',
-};
 
 const quoteAggregateSchema = z.object({
   amount: z.union([z.string(), z.number()]),
@@ -36,14 +28,14 @@ export async function POST(request: NextRequest) {
       return ErrorHandler.validation('Invalid amount: must be a positive number');
     }
 
-    const normalizedFee = FEE_METHOD_MAP[feeMethod];
+    const normalizedFee = normalizeFeeMethod(feeMethod);
     if (!normalizedFee) {
       return ErrorHandler.validation('feeMethod must be "USDC", "XLM", "stablecoin", or "native"');
     }
 
     const bridgeAmount =
       normalizedFee === 'stablecoin'
-        ? calculateBridgeAmount(String(amount), 'stablecoin', STABLECOIN_FEE)
+        ? calculateBridgeAmount(String(amount), 'stablecoin', STABLECOIN_FEE_PERCENTAGE_STRING)
         : String(amount);
 
     // Get bridge receive amount (simplified - in production, call Allbridge SDK)

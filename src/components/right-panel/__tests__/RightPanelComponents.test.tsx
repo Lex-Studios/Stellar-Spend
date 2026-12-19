@@ -2,7 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { HeroPanel } from '../HeroPanel';
 import { BreakdownRow } from '../BreakdownRow';
-import { formatFiat, formatRate, formatNetworkFee, getCurrencySymbol } from '../types';
+import { formatRate, formatNetworkFee, getCurrencySymbol } from '../types';
+import { formatFiatAmount } from '@/lib/format';
 
 describe('RightPanel Subcomponents', () => {
   describe('HeroPanel', () => {
@@ -176,7 +177,7 @@ describe('RightPanel Subcomponents', () => {
 
   describe('helpers', () => {
     it('formats fiat and rate accurately', () => {
-      expect(formatFiat(5000, 'NGN')).toContain('5,000');
+      expect(formatFiatAmount(5000, 'NGN')).toContain('5,000');
       expect(formatRate(1500, 'NGN')).toContain('1,500');
       expect(formatNetworkFee(null)).toBe('—');
       expect(getCurrencySymbol('EUR')).toBe('€');
@@ -186,14 +187,14 @@ describe('RightPanel Subcomponents', () => {
 
 describe('RightPanel currency formatting edge cases', () => {
   it('formats zero, negative, large, and tiny fiat values', () => {
-    expect(formatFiat(0, 'NGN')).toContain('0');
-    expect(formatFiat(-1234.56, 'USD')).toBe('-$1,234.56');
-    expect(formatFiat(9876543210, 'NGN')).toContain('9,876,543,210');
-    expect(formatFiat(0.004, 'USD')).toBe('$0.00');
+    expect(formatFiatAmount(0, 'NGN')).toContain('0');
+    expect(formatFiatAmount(-1234.56, 'USD')).toBe('-$1,234.56');
+    expect(formatFiatAmount(9876543210, 'NGN')).toContain('9,876,543,210');
+    expect(formatFiatAmount(0.004, 'USD')).toBe('$0.00');
   });
 
   it('falls back when a rate is missing or unsupported currency formatting is requested', () => {
     expect(formatRate(0, 'NGN')).not.toContain('USDC');
-    expect(formatFiat(42, 'XYZ')).toBe('XYZ 42.00');
+    expect(formatFiatAmount(42, 'XYZ')).toBe('XYZ 42.00');
   });
 });

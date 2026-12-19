@@ -37,10 +37,6 @@ export function getRiskBand(score: number): 'low' | 'medium' | 'high' {
   return 'high';
 }
 
-export function formatAmount(n: number): string {
-  return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
-}
-
 export function formatCountdown(ms: number): string {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
   const m = Math.floor(totalSec / 60);

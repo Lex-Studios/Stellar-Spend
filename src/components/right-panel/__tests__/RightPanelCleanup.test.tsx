@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { BreakdownRow } from '../BreakdownRow';
 import { HeroPanel } from '../HeroPanel';
-import { formatFiat, formatRate, formatNetworkFee, getCurrencySymbol } from '../types';
+import { formatRate, formatNetworkFee, getCurrencySymbol } from '../types';
 import type { RightPanelProps } from '../types';
 import { formatFiatAmount, getCurrencySymbol as sharedGetCurrencySymbol } from '@/lib/format';
 
@@ -21,8 +21,8 @@ const baseProps: RightPanelProps & { liveRate: number | null; flash: boolean } =
 };
 
 describe('right-panel formatting helpers (#1595)', () => {
-  it('single formatting source: formatFiat delegates to the shared currency formatter', () => {
-    expect(formatFiat(1500, 'NGN')).toBe(formatFiatAmount(1500, 'NGN'));
+  it('single formatting source: formatRate delegates to the shared currency formatter', () => {
+    expect(formatRate(1500, 'NGN')).toBe(`${formatFiatAmount(1500, 'NGN')} / USDC`);
   });
 
   it('getCurrencySymbol is re-exported from the shared format module', () => {
@@ -36,7 +36,7 @@ describe('right-panel formatting helpers (#1595)', () => {
   it('formatRate appends the USDC unit to a non-zero rate', () => {
     const out = formatRate(1600, 'NGN');
     expect(out.endsWith(' / USDC')).toBe(true);
-    expect(out).toContain(formatFiat(1600, 'NGN'));
+    expect(out).toContain(formatFiatAmount(1600, 'NGN'));
   });
 
   it('formatNetworkFee returns an em dash when there is no quote', () => {
@@ -100,7 +100,7 @@ describe('HeroPanel (#1595)', () => {
     );
     expect(screen.getByText('ESTIMATED PAYOUT')).toBeInTheDocument();
     expect(screen.queryByText(/999/)).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(formatFiat('20.00', 'NGN'));
+    expect(screen.getByRole('status')).toHaveTextContent(formatFiatAmount('20.00', 'NGN'));
   });
 
   it('asks for an amount when connected with no amount entered', () => {

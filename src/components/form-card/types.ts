@@ -2,7 +2,6 @@ import type { BankMode } from '@/components/BankAccountInput';
 import type { InsuranceQuote } from '@/components/InsuranceOption';
 import type { ProviderQuote } from '@/components/QuoteComparison';
 import type { QuoteResult as QuoteFetcherResult } from '@/lib/offramp';
-import { formatFiatAmount } from '@/lib/format';
 
 export type FeeMethod = 'USDC' | 'XLM';
 

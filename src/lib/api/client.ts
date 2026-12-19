@@ -29,6 +29,44 @@ export interface ApiRequestConfig {
   cache?: RequestCache;
 }
 
+/** Global client defaults applied to every request unless overridden. */
+export interface ApiClientDefaults {
+  baseUrl?: string;
+  headers?: Record<string, string>;
+}
+
+let clientDefaults: ApiClientDefaults = {};
+
+/**
+ * Configure global defaults (base URL and default headers) for the API client.
+ * Passing a partial object merges with the current defaults.
+ */
+export function configureApiClient(defaults: ApiClientDefaults): void {
+  clientDefaults = {
+    ...clientDefaults,
+    ...defaults,
+    headers: {
+      ...clientDefaults.headers,
+      ...defaults.headers,
+    },
+  };
+}
+
+/** Reset global defaults — primarily useful for tests. */
+export function resetApiClient(): void {
+  clientDefaults = {};
+}
+
+/** Resolve a possibly-relative URL against the configured base URL. */
+function resolveUrl(url: string): string {
+  const baseUrl = clientDefaults.baseUrl;
+  if (!baseUrl) return url;
+  if (/^https?:\/\//i.test(url)) return url;
+  const trimmedBase = baseUrl.replace(/\/+$/, '');
+  const trimmedPath = url.startsWith('/') ? url : `/${url}`;
+  return `${trimmedBase}${trimmedPath}`;
+}
+
 /**
  * Normalize API errors into a consistent shape
  */
@@ -126,11 +164,13 @@ async function apiRequest<T = unknown>(url: string, config: ApiRequestConfig = {
     const responseBody = await parseJsonResponse(response);
 
     if (!response.ok) {
-      const errorBody = responseBody as { error?: { message?: string } | string } | null;
+      const body = responseBody as
+        { error?: string | { message?: string } | null } | string | null | undefined;
+      const errorField = typeof body === 'object' && body !== null ? body.error : undefined;
       const errorMessage =
-        (typeof errorBody?.error === 'object' ? errorBody.error.message : undefined) ||
-        (typeof errorBody?.error === 'string' ? errorBody.error : undefined) ||
-        (typeof responseBody === 'string' ? responseBody : null) ||
+        (typeof errorField === 'object' && errorField !== null ? errorField.message : undefined) ||
+        (typeof errorField === 'string' ? errorField : undefined) ||
+        (typeof body === 'string' ? body : undefined) ||
         `Request failed with status ${response.status}`;
 
       throw new ApiErrorClass(errorMessage, response.status, responseBody);
